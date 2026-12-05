@@ -46,7 +46,7 @@
       ],
       "parameters": {
         "operation": "read",
-        "fileSelector": "/home/yuji/.n8n-files/desafio02/documentos/*.md",
+        "fileSelector": ".n8n-files/desafio02/documentos/*.md",
         "options": {}
       }
     },

@@ -224,7 +224,7 @@
       ],
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/yuji/.n8n-files/desafio02/relatorios/{{ $('Montar Markdown do Relatório').first().json.nome_arquivo }}",
+        "fileName": "=.n8n-files/desafio02/relatorios/{{ $('Montar Markdown do Relatório').first().json.nome_arquivo }}",
         "dataPropertyName": "data",
         "options": {}
       }
