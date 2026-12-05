@@ -122,7 +122,10 @@
       "parameters": {
         "model": "text-embedding-3-small",
         "options": {}
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "2c16a2ee-e331-4048-a88b-b098c40f7c26",
