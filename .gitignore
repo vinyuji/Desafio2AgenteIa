@@ -1,7 +1,21 @@
+# segredos: a chave do webhook e a da API nunca são versionadas
 .env
 .env.*
 !.env.example
-.DS_Store
-DS_Store
+
+# ambiente Python dos scripts de exemplos/
+.venv/
+venv/
 __pycache__/
 *.pyc
+
+# sistema e editores
+.DS_Store
+DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# arquivos de trava do Word/LibreOffice ao abrir o .docx
+~$*
+.~lock.*#
