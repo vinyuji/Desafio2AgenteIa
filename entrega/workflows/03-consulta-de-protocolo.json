@@ -98,7 +98,7 @@
           ]
         },
         "returnAll": false,
-        "limit": 1
+        "limit": 10
       }
     },
     {
@@ -111,7 +111,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "const protocoloBuscado = $('Normalizar Protocolo').first().json.protocolo;\nconst demItem = $('Buscar em Demandas').first()?.json || {};\nconst escItem = $('Buscar em Escalonamentos').first()?.json || {};\n\nconst temDemanda = Boolean(demItem && demItem.protocolo);\nconst temEscalonamento = Boolean(escItem && escItem.protocolo);\n\nif (!temDemanda && !temEscalonamento) {\n  return [{\n    json: {\n      encontrado: false,\n      protocolo: protocoloBuscado,\n      mensagem: `Nenhum registro encontrado para o protocolo ${protocoloBuscado}. Verifique se o número foi digitado corretamente.`\n    }\n  }];\n}\n\n// LGPD e sigilo: só situação, setor, prazo e datas. Categoria e prioridade ficam de fora porque o\n// protocolo é adivinhável e o chat é público; pelo mesmo motivo a Corregedoria não é nomeada.\nconst setorReal = temDemanda ? demItem.setor : escItem.setor;\nconst resultado = {\n  encontrado: true,\n  protocolo: protocoloBuscado,\n  situacao: temEscalonamento ? escItem.situacao : demItem.situacao,\n  setor: setorReal === 'Corregedoria Setorial' ? 'Setor competente (tramitação sigilosa)' : setorReal,\n  prazo: temEscalonamento ? escItem.prazo : demItem.prazo,\n  data_recebimento: temDemanda ? demItem.recebido_em : null,\n  data_registro: temDemanda ? demItem.registrado_em : escItem.criado_em,\n  data_escalonamento: temEscalonamento ? escItem.criado_em : null,\n};\n\nreturn [{ json: resultado }];"
+        "jsCode": "const protocoloBuscado = $('Normalizar Protocolo').first().json.protocolo;\nconst demItem = $('Buscar em Demandas').first()?.json || {};\n// Um protocolo pode ter dois itens na fila (setor da demanda e Corregedoria); o da demanda é o que se informa.\nconst escItens = $('Buscar em Escalonamentos').all().map(i => i.json).filter(e => e && e.protocolo);\nconst escItem = escItens.find(e => e.setor !== 'Corregedoria Setorial') || escItens[0] || {};\n\nconst temDemanda = Boolean(demItem && demItem.protocolo);\nconst temEscalonamento = Boolean(escItem && escItem.protocolo);\n\nif (!temDemanda && !temEscalonamento) {\n  return [{\n    json: {\n      encontrado: false,\n      protocolo: protocoloBuscado,\n      mensagem: `Nenhum registro encontrado para o protocolo ${protocoloBuscado}. Verifique se o número foi digitado corretamente.`\n    }\n  }];\n}\n\n// LGPD e sigilo: só situação, setor, prazo e datas. Categoria e prioridade ficam de fora porque o\n// protocolo é adivinhável e o chat é público; pelo mesmo motivo a Corregedoria aparece como Ouvidoria\n// Setorial, rótulo que outras demandas também recebem.\nconst setorReal = temDemanda ? demItem.setor : escItem.setor;\nconst resultado = {\n  encontrado: true,\n  protocolo: protocoloBuscado,\n  situacao: temEscalonamento ? escItem.situacao : demItem.situacao,\n  setor: setorReal === 'Corregedoria Setorial' ? 'Ouvidoria Setorial' : setorReal,\n  prazo: temEscalonamento ? escItem.prazo : demItem.prazo,\n  data_recebimento: temDemanda ? demItem.recebido_em : null,\n  data_registro: temDemanda ? demItem.registrado_em : escItem.criado_em,\n  data_escalonamento: temEscalonamento ? escItem.criado_em : null,\n};\n\nreturn [{ json: resultado }];"
       }
     }
   ],
