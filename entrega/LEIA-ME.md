@@ -90,7 +90,7 @@ A arquitetura separa explicitamente o que é **interpretação de linguagem natu
   4. **Escalonamento obrigatório de alto risco:**
      - Toda demanda com `prioridade === "URGENTE"` vai obrigatoriamente para o plantão (2h);
      - Toda demanda de `AUTO_DE_INFRACAO` vai obrigatoriamente à Assessoria de Julgamento de Processos;
-     - Toda acusação contra servidor (campo `acusacao_contra_servidor` da classificação, reforçado por palavras-chave) vai obrigatoriamente à Corregedoria Setorial, qualquer que seja a categoria;
+     - Toda acusação contra agente da SEMA-MT (campo `acusacao_contra_servidor` da classificação, reforçado por palavras-chave) vai obrigatoriamente à Corregedoria Setorial. Na denúncia não urgente ela é o destino da demanda; nas demais categorias, e na denúncia urgente, a Corregedoria recebe um segundo item na fila com o mesmo protocolo e o setor da categoria (ou o plantão) continua com o seu. Acusação contra agente de outro órgão é orientada a esse órgão;
      - Toda triagem com `confianca < 0.7` vai obrigatoriamente à equipe humana (como ocorreu em `WHATS-2026-0214`, confiança `0.45`).
      *Por quê:* o custo de um erro nesses casos (dano ambiental não contido, decisão jurídica indevida ou omissão disciplinar) é alto demais para depender exclusivamente de um campo booleano do modelo.
   5. **Conferência determinística da resposta (independente de modelo):** checar literalmente presença do protocolo, declaração de mensagem automática com IA, número `193` em incêndio ativo e regex contra afirmações de aprovação/cancelamento; acionar a mensagem padrão caso a revisão falhe.
