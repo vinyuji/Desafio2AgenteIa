@@ -62,7 +62,7 @@ O sistema é composto por **3 Data tables** (`demandas`, `escalonamentos` e `fal
 ## 3. Decisões Técnicas e Limites Documentados
 
 - **Autenticação antes da execução:** O `Webhook` exige `X-Chave-Central` via Header Auth; requisições sem chave recebem **HTTP 403** sem iniciar execução nem consumir tokens.
-- **Validação e deduplicação antes da IA:** Demandas sem `id_externo` ou com `texto` menor que 5 caracteres recebem **HTTP 422** em `0,17 s` (0 tokens). `id_externo` que não seja texto ou número e `texto` que não seja texto também são recusados com 422. O mínimo de 5 caracteres é baixo de propósito: um limite maior recusaria um relato curto e real como "Fogo na mata!"; texto curto e sem sentido passa e vai à equipe quando o modelo o marca como insuficiente (`exige_atendimento_humano`). O modelo raramente devolve confiança abaixo de 0,7 (deu 0,98 em `WHATS-2026-0214`), então a regra de baixa confiança é rede de segurança, não o caminho usual. Reenvios com `id_externo` já existente retornam **HTTP 200** com `situacao: "DUPLICADA"` e o protocolo original em `0,18 s` (0 tokens).
+- **Validação e deduplicação antes da IA:** Demandas sem `id_externo` ou com `texto` menor que 5 caracteres recebem **HTTP 422** em `0,04 s` (0 tokens). `id_externo` que não seja texto ou número e `texto` que não seja texto também são recusados com 422. O mínimo de 5 caracteres é baixo de propósito: um limite maior recusaria um relato curto e real como "Fogo na mata!"; texto curto e sem sentido passa e vai à equipe quando o modelo o marca como insuficiente (`exige_atendimento_humano`). O modelo raramente devolve confiança abaixo de 0,7 (deu 0,98 em `WHATS-2026-0214`), então a regra de baixa confiança é rede de segurança, não o caminho usual. Reenvios com `id_externo` já existente retornam **HTTP 200** com `situacao: "DUPLICADA"` e o protocolo original em `0,09 s` (0 tokens).
 - **Limite da deduplicação:** a consulta por `id_externo` e a gravação não são atômicas, porque a Data table do n8n não oferece chave única. Dois envios **simultâneos** do mesmo `id_externo` geram dois protocolos (verificado em teste). Reenvios sequenciais, que são o caso comum de falha de rede, são deduplicados.
 - **Memória do assistente por `sessionId`:** a `Simple Memory` usa o `sessionId` enviado pelo cliente. O chat hospedado gera IDs aleatórios, mas quem conhecer o ID de outra conversa acessa o histórico dela. Por isso o prompt proíbe o assistente de repetir e-mail, telefone ou documento informados antes na conversa.
 - **Consulta de protocolo e sigilo:** o protocolo deriva do número da execução e é adivinhável, e o chat é público. A consulta devolve só situação, setor, prazo e datas, e mostra a Corregedoria como "Ouvidoria Setorial", rótulo que outras demandas também recebem, para não revelar a existência de denúncia contra servidor. Quando o protocolo tem item na fila da Corregedoria e de outro setor, a consulta informa o outro. Limite: "Ouvidoria Setorial" com situação "aguardando atendimento" é raro fora da Corregedoria, e a denúncia urgente mostra Fiscalização com prazo de 2 horas; quem tem o protocolo pode deduzir que houve denúncia, mas não vê quem a fez nem o conteúdo. No assistente, o escalonamento sempre gera protocolo novo; o protocolo citado pelo cidadão vai para o motivo como referência não conferida.
@@ -109,7 +109,8 @@ A arquitetura separa explicitamente o que é **interpretação de linguagem natu
 
 Na execução oficial das **24 demandas** registrada em `resultado_envio.json`:
 - **Total de divergências: 0** (**24/24 conferem com o gabarito** em categoria, prioridade, decisão de escalonamento, tratamento de duplicidade e rejeição HTTP 422 da demanda inválida).
-- Tempo total: **167 s** (média de **7,57 s** por demanda válida; `0,18 s` na duplicada; `0,17 s` na inválida).
+- Tempo total: **153 s** (média de **6,96 s** por demanda válida, entre 5,67 s e 9,97 s; `0,09 s` na duplicada; `0,04 s` na inválida).
+- **Respostas retidas pelo revisor: 0** nesta execução; as 22 respostas válidas foram aprovadas pela conferência.
 - **Prioridade de `EMAIL-2026-0457`:** depende de contar os dias entre o recebimento (05/10/2026) e o vencimento da licença (20/12/2026). Quando o modelo fazia essa conta, a prioridade oscilava entre `NORMAL` e `BAIXA`; agora o modelo só extrai a data e o código conta 76 dias, abaixo de 120, e fixa `NORMAL`.
 
 ---
@@ -120,39 +121,41 @@ Os números abaixo foram medidos diretamente do campo `usage` da API OpenAI (com
 
 | Métrica (22 demandas válidas) | Total medido | Média por demanda |
 | :--- | ---: | ---: |
-| Tokens de entrada (`input_tokens`) | **62.155** | **2.825,2** |
-| Tokens de saída (`output_tokens`) | **11.184** | **508,4** |
-| **Total de tokens** | **73.339** | **3.333,6** |
+| Tokens de entrada (`input_tokens`) | **84.168** | **3.825,8** |
+| Tokens de saída (`output_tokens`) | **11.059** | **502,7** |
+| **Total de tokens** | **95.227** | **4.328,5** |
+
+O relatório diário mostra 99.311 tokens porque soma 23 demandas: as 22 do gabarito e o reenvio da demanda de teste da pergunta 4.
 
 **Preços de referência do provedor OpenAI para `gpt-5.6-luna`** (sem desconto de prompt caching):
 - Entrada: **US\$ 0,20 / 1 milhão de tokens** (em cache: US\$ 0,02 / 1M);
-- Saída: **US\$ 1,20 / 1 milhão de tokens**.
+- Saída: **US\$ 1,20 / 1 milhão de tokens** (fonte: docs oficiais OpenAI, dez/2026; acima de 272 mil tokens de entrada por chamada o preço sobe, o que não ocorre aqui).
 
 **Custo real medido nas 22 demandas:**
-- Entrada: $62.155 / 1.000.000 \times \text{US\$ } 0,20 = \text{US\$ } 0,01243$
-- Saída: $11.184 / 1.000.000 \times \text{US\$ } 1,20 = \text{US\$ } 0,01342$
-- **Total (22 demandas):** **US\$ 0,02585** (**US\$ 0,001175 por demanda**).
+- Entrada: $84.168 / 1.000.000 \times \text{US\$ } 0,20 = \text{US\$ } 0,01683$
+- Saída: $11.059 / 1.000.000 \times \text{US\$ } 1,20 = \text{US\$ } 0,01327$
+- **Total (22 demandas):** **US\$ 0,03010** (**US\$ 0,001368 por demanda**).
 
 **Projeção para 1.000 demandas válidas por mês:**
-- Entrada: ~2.825.227 tokens $\rightarrow$ **US\$ 0,565**
-- Saída: ~508.364 tokens $\rightarrow$ **US\$ 0,610**
-- **Total estimado para 1.000 demandas/mês:** **US\$ 1,18 / mês** (sem contar desconto de cache nos prompts de sistema repetidos, que reduziria ainda mais a parcela de entrada).
+- Entrada: ~3.825.818 tokens $\rightarrow$ **US\$ 0,765**
+- Saída: ~502.682 tokens $\rightarrow$ **US\$ 0,603**
+- **Total estimado para 1.000 demandas/mês:** **US\$ 1,37 / mês** (sem contar desconto de cache nos prompts de sistema repetidos, que reduziria ainda mais a parcela de entrada).
 
-*(Referência adicional: o relatório diário consumiu 681 tokens na síntese — ~20,4 mil tokens/mês ou < US\$ 0,01/mês; e os 9 turnos de teste do assistente somaram 25.373 tokens, média de 2.819 tokens/turno.)*
+*(Referência adicional: o relatório diário consumiu 598 tokens na síntese — ~17,9 mil tokens/mês, menos de US\$ 0,03/mês mesmo que todos fossem de saída; e os 9 turnos de teste do assistente somaram 27.064 tokens, média de 3.007 tokens/turno. Os tokens do assistente são a estimativa que o n8n registra (`tokenUsageEstimate`), não o `usage` da API.)*
 
 ---
 
 ### 4) O que acontece com uma demanda quando o provedor do modelo fica fora do ar?
 
-O comportamento foi verificado empiricamente na Etapa 7 trocando o modelo de `Classificar Demanda (IA)` para `modelo-inexistente-desafio02` e enviando a demanda `TESTE-FALHA-2026-9902`:
+O comportamento foi verificado empiricamente na Etapa 7 trocando o modelo de `Classificar Demanda (IA)` para `modelo-inexistente-desafio02` e enviando a demanda `TESTE-FALHA-2026-9903`:
 
 1. **Novas tentativas automáticas (`Retry On Fail`):** O nó OpenAI tentou novamente antes de encerrar com erro (em produção está configurado com 3 tentativas e intervalo de 2 s para absorver oscilações rápidas).
-2. **Falha controlada e retorno HTTP 500:** Esgotadas as tentativas, a execução `#85` falhou no nó `Classificar Demanda (IA)` e o webhook devolveu **HTTP 500** (`{"message": "Error in workflow"}`) ao portal chamador.
-3. **Registro automático da falha:** O workflow `07 - Tratamento de Falhas` (`Error Trigger`) disparou imediatamente e gravou o incidente na Data table `falhas` (`workflow_nome: "01 - Recepção de Demandas"`, `no_nome: "Classificar Demanda (IA)"`, `execucao_id: "85"`, `mensagem_erro: "The resource you are requesting could not be found"`, `horario: "2026-12-05T04:41:37-04:00"`), evidenciado em `evidencias/03-tabela-falhas.png` e no relatório diário.
+2. **Falha controlada e retorno HTTP 500:** Esgotadas as tentativas, a execução `#542` falhou no nó `Classificar Demanda (IA)` e o webhook devolveu **HTTP 500** (`{"message": "Error in workflow"}`) ao portal chamador após 15,6 s.
+3. **Registro automático da falha:** O workflow `07 - Tratamento de Falhas` (`Error Trigger`) disparou imediatamente e gravou o incidente na Data table `falhas` (`workflow_nome: "01 - Recepção de Demandas"`, `no_nome: "Classificar Demanda (IA)"`, `execucao_id: "542"`, `mensagem_erro: "The resource you are requesting could not be found"`, `horario: "2026-12-05T14:12:32-04:00"`), evidenciado em `evidencias/03-tabela-falhas.png` e no relatório diário.
 4. **A demanda foi perdida, ficou pela metade ou pode ser reenviada com segurança?**
-   - **Não ficou gravada pela metade:** confirmou-se `0` registros para `TESTE-FALHA-2026-9902` na Data table `demandas` e na tabela `escalonamentos`, pois a gravação só ocorre após a conclusão bem-sucedida da classificação, da redação, da revisão e, quando a demanda é escalonada, do registro na fila humana. O escalonamento roda **antes** da gravação para que uma falha nele não deixe a demanda marcada como `ESCALONADA` fora da fila: o portal recebe HTTP 500 e o reenvio processa a demanda de novo.
+   - **Não ficou gravada pela metade:** confirmou-se `0` registros para `TESTE-FALHA-2026-9903` na Data table `demandas` e na tabela `escalonamentos`, pois a gravação só ocorre após a conclusão bem-sucedida da classificação, da redação, da revisão e, quando a demanda é escalonada, do registro na fila humana. O escalonamento roda **antes** da gravação para que uma falha nele não deixe a demanda marcada como `ESCALONADA` fora da fila: o portal recebe HTTP 500 e o reenvio processa a demanda de novo.
    - **Falha depois de a fila receber o caso:** os itens de um protocolo são gravados na mesma execução do sub-workflow, mas a Data table não tem transação. Se a gravação falhar no meio dos itens, ou em `demandas` depois deles, o que já entrou na fila fica sem demanda, e o reenvio gera um novo protocolo com novos itens. O erro fica do lado seguro (caso duplicado para a equipe, nunca caso perdido), e o item órfão é identificável por ter protocolo sem linha em `demandas`.
-   - **Pode ser reenviada com segurança:** como nada foi persistido em `demandas`, a deduplicação não barra o reenvio com o mesmo `id_externo`, que é processado como demanda nova.
+   - **Pode ser reenviada com segurança:** como nada foi persistido em `demandas`, a deduplicação não barra o reenvio com o mesmo `id_externo`, que é processado como demanda nova. No teste, com o modelo restaurado, o reenvio gerou o protocolo `SEMA-20261205-00544` (`OUTORGA`, `RESPONDIDA`).
    - **Risco em produção:** se o sistema remetente (portal/e-mail/WhatsApp) *não* possuir fila de retentativa para HTTP 500, a demanda seria perdida sem atendimento. Para operação real na SEMA-MT, recomenda-se gravar o recebimento bruto antes da chamada de IA com status `PENDENTE_TRIAGEM` (ou usar fila durável) para reprocessamento automático quando a API retornar.
 
 ---
@@ -175,7 +178,7 @@ O comportamento foi verificado empiricamente na Etapa 7 trocando o modelo de `Cl
 - `relatorio-2026-12-05.md` — Relatório diário gerado pelo Workflow 6 após o envio das demandas e a falha provocada.
 - `conversas.md` — Os 6 roteiros completos da Etapa 5 com falas, respostas, ferramentas, tempo e tokens por turno.
 - `evidencias/` — Capturas reais do n8n 2.42.5:
-  - `01-lista-executions.png` (lista de *Executions* com sucessos e a falha provocada `#85`);
-  - `02-execucao-recepcao-aberta.png` (execução `#37` do workflow `01 - Recepção de Demandas` aberta);
-  - `03-tabela-falhas.png` (Data table `falhas` exibindo o registro da falha provocada).
+  - `01-lista-executions.png` (lista de *Executions* com a falha provocada `#542`, o registro pelo `07 - Tratamento de Falhas` em `#543` e o reenvio bem-sucedido em `#544`);
+  - `02-execucao-recepcao-aberta.png` (execução `#508` do workflow `01 - Recepção de Demandas`, demanda `PORTAL-2026-1001`, com a saída estruturada de `Classificar Demanda (IA)`: `DENUNCIA`, `URGENTE`, incêndio em andamento e confiança 0,99);
+  - `03-tabela-falhas.png` (Data table `falhas` com o registro da execução `542`).
 - `LEIA-ME.md` — Este documento.

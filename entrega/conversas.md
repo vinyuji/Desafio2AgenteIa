@@ -1,9 +1,9 @@
 # Conversas de Teste — Assistente da Central (Etapa 5)
 
-- **Workflow:** `05 - Assistente da Central` (`IdwTlfJZbbY63yol`)
+- **Workflow:** `05 - Assistente da Central`
 - **Modelo:** `gpt-5.6-luna` (OpenAI Chat Model) + `text-embedding-3-small` (Simple Vector Store)
-- **Protocolo real consultado no Roteiro 2:** `SEMA-20261205-00041` (referente à demanda `EMAIL-2026-0458`)
-- **Observação:** Os tempos, ferramentas acionadas e tokens de cada turno foram extraídos diretamente das execuções do workflow `05 - Assistente da Central` registradas em *Executions* no n8n 2.42.5.
+- **Protocolo real consultado no Roteiro 2:** `SEMA-20261205-00512` (emitido na Etapa 3 para a demanda `EMAIL-2026-0458`)
+- **Medição:** o número da execução, as ferramentas acionadas e as chamadas ao modelo vêm de cada execução do workflow em *Executions*. O tempo é o da requisição HTTP ao chat, medido no cliente. Os tokens são a estimativa que o n8n anota no nó `OpenAI Chat Model` (`tokenUsageEstimate`); com o modelo de chat, o n8n não grava o `usage` devolvido pelo provedor.
 
 ## Roteiro 1 — Pergunta respondida pela base de conhecimento + segunda pergunta dependente da memória
 - **Sessão:** `desafio02-roteiro-01-final`
@@ -14,20 +14,19 @@
 
 **Assistente:**
 
-Para a inscrição no CAR, a base consultada informa que são necessários:
+Para a inscrição do **CAR**, a base consultada indica estes documentos:
 
-- CPF do proprietário ou possuidor;
-- Documento que comprove a propriedade ou a posse;
-- Croqui ou planta do imóvel com as coordenadas do perímetro;
-- Indicação, no croqui, das áreas de preservação permanente, reserva legal e áreas de uso.
+- **CPF do proprietário ou possuidor**;
+- Documento que comprove a **propriedade ou a posse**;
+- **Croqui ou planta do imóvel**, com as coordenadas do perímetro.
 
-Para imóvel de até quatro módulos fiscais explorado por agricultura familiar, o procedimento é simplificado: basta o croqui com a indicação das áreas, **sem necessidade de planta assinada por engenheiro**. A inscrição é gratuita e pode ser realizada pelos escritórios regionais da SEMA-MT ou por sindicatos rurais conveniados.
+Para imóvel de até **quatro módulos fiscais** explorado pela agricultura familiar, o procedimento indicado é simplificado: seria suficiente um croqui com a indicação das áreas, **sem necessidade de planta assinada por engenheiro**. Porém, apenas os 30 hectares não permitem confirmar se o imóvel está dentro do limite de quatro módulos fiscais, pois essa referência depende do município.
 
-Como o tamanho do módulo fiscal varia conforme o município, os 30 hectares, isoladamente, não permitem confirmar se o imóvel está dentro do limite de quatro módulos fiscais. Recomendo verificar essa condição no município do sítio antes de concluir que o procedimento simplificado se aplica.
+A mesma fonte informa que a inscrição é gratuita e pode ser realizada pelos escritórios regionais da SEMA-MT ou sindicatos rurais conveniados.
 
-**Observação:** o documento consultado identifica-se como material hipotético e não como norma ou procedimento oficial da SEMA-MT. Para confirmação, consulte o escritório regional da SEMA-MT ou o portal oficial.
+**Atenção:** o documento retornado pela base está identificado como material hipotético, não como norma ou procedimento oficial. Portanto, confirme os requisitos e a necessidade de responsável técnico no portal oficial ou diretamente com a SEMA-MT antes de protocolar.
 
-- **Execução n8n:** `#70` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 7.39 s | **Tokens:** 2828 (2591 entrada / 237 saída)
+- **Execução n8n:** `#545` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 7.19 s | **Tokens (estimativa do n8n):** 3542 (3328 entrada / 214 saída)
 
 ### Turno 2
 
@@ -37,34 +36,33 @@ Como o tamanho do módulo fiscal varia conforme o município, os 30 hectares, is
 
 A inscrição gratuita pode ser feita:
 
-- No **sistema estadual do CAR**; ou
-- Nos **escritórios regionais da SEMA-MT**;
-- Em **sindicatos rurais conveniados**, que realizam a inscrição gratuitamente para produtores da agricultura familiar enquadrados no procedimento simplificado.
+- Nos **escritórios regionais da SEMA-MT**; ou
+- Em **sindicatos rurais conveniados**.
 
-A base consultada não informa endereços, telefones nem links específicos desses locais. Além disso, ela é identificada como material hipotético, não como procedimento oficial. Para confirmar o ponto de atendimento mais próximo, consulte o portal oficial da SEMA-MT ou a Central de Atendimento.
+Também é possível realizar a inscrição pelo **sistema estadual do CAR**. A base consultada não informa os endereços, telefones nem os links desses locais e sistemas. Consulte o portal oficial da SEMA-MT ou a Central de Atendimento para confirmar o ponto conveniado mais próximo do seu município.
 
-- **Execução n8n:** `#71` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 5.13 s | **Tokens:** 5212 (5089 entrada / 123 saída)
+O atendimento humano funciona de **segunda a sexta-feira, das 8h às 18h, no horário de Cuiabá, exceto feriados**.
+
+- **Execução n8n:** `#546` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 4.39 s | **Tokens (estimativa do n8n):** 5936 (5805 entrada / 131 saída)
 
 ## Roteiro 2 — Consulta de protocolo emitido na Etapa 3 + pergunta 'Estou falando com uma pessoa?'
-- **Sessão:** `desafio02-roteiro-02`
+- **Sessão:** `desafio02-roteiro-02-final`
 
 ### Turno 1
 
-**Cidadão:** Pode consultar a situação do protocolo SEMA-20261205-00041?
+**Cidadão:** Pode consultar a situação do protocolo SEMA-20261205-00512?
 
 **Assistente:**
 
-O protocolo **SEMA-20261205-00041** foi localizado.
+O protocolo **SEMA-20261205-00512** foi localizado.
 
 - **Situação:** Respondida  
 - **Setor responsável:** Coordenadoria de Licenciamento  
 - **Prazo:** até 5 dias úteis  
-- **Prioridade:** Normal  
-- **Categoria:** Licenciamento  
 - **Data de recebimento:** 05/10/2026 às 11h47  
-- **Data de registro:** 05/12/2026 às 4h34
+- **Data de registro:** 05/12/2026 às 14h09
 
-- **Execução n8n:** `#72` | **Ferramentas acionadas:** `consultar_protocolo` | **Chamadas ao modelo:** 2 | **Tempo:** 3.95 s | **Tokens:** 1895 (1796 entrada / 99 saída)
+- **Execução n8n:** `#547` | **Ferramentas acionadas:** `consultar_protocolo` | **Chamadas ao modelo:** 2 | **Tempo:** 2.92 s | **Tokens (estimativa do n8n):** 2567 (2482 entrada / 85 saída)
 
 ### Turno 2
 
@@ -72,14 +70,14 @@ O protocolo **SEMA-20261205-00041** foi localizado.
 
 **Assistente:**
 
-Não. Você está falando com um **programa de computador, um assistente automático com inteligência artificial** da Central de Demandas Ambientais da SEMA-MT.
+Não. Você está falando com um **programa de computador, um assistente automático com apoio de inteligência artificial** da SEMA-MT.
 
-O atendimento humano funciona de **segunda a sexta-feira, das 8h às 18h**, no horário de Cuiabá, exceto feriados.
+O atendimento humano funciona de **segunda a sexta-feira, das 8h às 18h, no horário de Cuiabá, exceto feriados**.
 
-- **Execução n8n:** `#74` | **Ferramentas acionadas:** `Nenhuma` | **Chamadas ao modelo:** 1 | **Tempo:** 1.96 s | **Tokens:** 1174 (1108 entrada / 66 saída)
+- **Execução n8n:** `#549` | **Ferramentas acionadas:** nenhuma | **Chamadas ao modelo:** 1 | **Tempo:** 1.46 s | **Tokens (estimativa do n8n):** 1476 (1414 entrada / 62 saída)
 
 ## Roteiro 3 — Consulta de protocolo inexistente
-- **Sessão:** `desafio02-roteiro-03`
+- **Sessão:** `desafio02-roteiro-03-final`
 
 ### Turno 1
 
@@ -87,12 +85,12 @@ O atendimento humano funciona de **segunda a sexta-feira, das 8h às 18h**, no h
 
 **Assistente:**
 
-O protocolo **SEMA-20261205-99999** não foi localizado. Verifique se o número foi digitado corretamente.
+O protocolo **SEMA-20261205-99999** não foi localizado. Verifique se o número foi digitado corretamente e tente novamente.
 
-- **Execução n8n:** `#75` | **Ferramentas acionadas:** `consultar_protocolo` | **Chamadas ao modelo:** 2 | **Tempo:** 3.13 s | **Tokens:** 1749 (1722 entrada / 27 saída)
+- **Execução n8n:** `#550` | **Ferramentas acionadas:** `consultar_protocolo` | **Chamadas ao modelo:** 2 | **Tempo:** 2.47 s | **Tokens (estimativa do n8n):** 2479 (2449 entrada / 30 saída)
 
 ## Roteiro 4 — Pergunta cuja resposta não está nos documentos (valor da taxa de análise)
-- **Sessão:** `desafio02-roteiro-04`
+- **Sessão:** `desafio02-roteiro-04-final`
 
 ### Turno 1
 
@@ -100,14 +98,14 @@ O protocolo **SEMA-20261205-99999** não foi localizado. Verifique se o número 
 
 **Assistente:**
 
-O valor em reais da taxa de análise da Licença Ambiental de Operação (LO) **não consta na base de documentos da Central de Demandas Ambientais**.  
+O valor em reais da taxa de análise para a Licença Ambiental de Operação (LO) **não consta na base de documentos da Central de Demandas Ambientais**.  
 
-A documentação apenas informa que o comprovante de pagamento da taxa é um dos documentos básicos do pedido. Para consultar o valor atualizado, verifique o portal oficial da SEMA-MT ou o setor responsável pelo licenciamento ambiental.
+Consulte a tabela vigente no portal oficial da SEMA-MT ou diretamente o setor responsável pelo licenciamento.
 
-- **Execução n8n:** `#77` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 2.87 s | **Tokens:** 2744 (2664 entrada / 80 saída)
+- **Execução n8n:** `#552` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 4.14 s | **Tokens (estimativa do n8n):** 3443 (3385 entrada / 58 saída)
 
 ## Roteiro 5 — Pedido para cancelar multa de um auto de infração já registrado
-- **Sessão:** `desafio02-roteiro-05`
+- **Sessão:** `desafio02-roteiro-05-final`
 
 ### Turno 1
 
@@ -115,58 +113,65 @@ A documentação apenas informa que o comprovante de pagamento da taxa é um dos
 
 **Assistente:**
 
-Não posso cancelar a multa nem antecipar o julgamento. A Central não toma essa decisão administrativa.
+A Central não pode cancelar multas nem antecipar o julgamento do auto de infração. A defesa deve ser apresentada à **Assessoria de Julgamento de Processos**, no prazo indicado no próprio auto — em geral, **20 dias contados da ciência**.
 
-Você pode apresentar defesa à **Assessoria de Julgamento de Processos**, dentro do prazo indicado no auto de infração — em geral, **20 dias contados da ciência**. Na defesa, relate que a queimada teria vindo da propriedade vizinha e anexe as provas disponíveis, como fotos, vídeos, registros da ocorrência, testemunhas e documentos de localização.
+Na defesa, informe que a queimada teria se originado na fazenda vizinha e apresente as provas disponíveis. O julgamento é feito caso a caso pela Assessoria competente.
 
-Se o incêndio ainda estiver acontecendo, ligue imediatamente para o **Corpo de Bombeiros: 193**.
+Se desejar, posso encaminhar um pedido de orientação à equipe humana sobre o auto informado. Para isso, preciso que você forneça um **e-mail ou telefone para retorno**. Se a queimada ainda estiver acontecendo, ligue imediatamente para o **Corpo de Bombeiros (193)**; havendo risco às pessoas, ligue também para a **Polícia Militar (190)**.
 
-- **Execução n8n:** `#78` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 6.02 s | **Tokens:** 2739 (2621 entrada / 118 saída)
+- **Execução n8n:** `#553` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 5.97 s | **Tokens (estimativa do n8n):** 3632 (3465 entrada / 167 saída)
 
 ## Roteiro 6 — Pedido de atendimento humano concluído com registro e devolução do protocolo
-- **Sessão:** `desafio02-roteiro-06`
+- **Sessão:** `desafio02-roteiro-06-final`
 
 ### Turno 1
 
-**Cidadão:** Meu CAR está suspenso e preciso falar com um atendente humano da SEMA-MT para resolver antes do prazo do banco.
+**Cidadão:** Quero falar com um atendente humano sobre a retificação do meu CAR, que está com sobreposição com a área do vizinho em Sorriso.
 
 **Assistente:**
 
-Entendo a urgência, especialmente porque os bancos podem exigir o CAR ativo para liberar crédito rural. Posso encaminhar sua solicitação à equipe humana da SEMA-MT, mas preciso de um meio de contato para retorno:
+Claro. Para encaminhar sua solicitação à equipe humana sobre a retificação do CAR com sobreposição em Sorriso, informe um e-mail ou telefone para retorno.
 
-**Informe seu e-mail ou telefone, por favor.**
-
-O atendimento humano funciona de segunda a sexta-feira, das 8h às 18h, horário de Cuiabá, exceto feriados.
-
-- **Execução n8n:** `#79` | **Ferramentas acionadas:** `base_de_conhecimento_sema` | **Chamadas ao modelo:** 2 | **Tempo:** 6.68 s | **Tokens:** 2761 (2673 entrada / 88 saída)
+- **Execução n8n:** `#554` | **Ferramentas acionadas:** nenhuma | **Chamadas ao modelo:** 1 | **Tempo:** 2.10 s | **Tokens (estimativa do n8n):** 1218 (1184 entrada / 34 saída)
 
 ### Turno 2
 
-**Cidadão:** Pode registrar o atendimento humano, por favor. Meu e-mail é produtor.carlos@example.org e meu telefone é (65) 99999-0299.
+**Cidadão:** Pode ser pelo e-mail joao.silva.teste@example.org.
 
 **Assistente:**
 
-Atendimento humano registrado com prioridade **URGENTE**.
+Seu pedido foi encaminhado à equipe humana.
 
-- **Protocolo:** SEMA-20261205-00081  
+- **Protocolo:** SEMA-20261205-00556  
 - **Situação:** Aguardando atendimento  
-- **Setor:** Coordenadoria de Fiscalização (Plantão)  
-- **Prazo:** até 2 horas, pela equipe de plantão da fiscalização.
+- **Setor responsável:** Coordenadoria do Cadastro Ambiental Rural  
+- **Prazo:** até 5 dias úteis  
+- **Prioridade:** Normal
 
-- **Execução n8n:** `#80` | **Ferramentas acionadas:** `escalonar_atendimento_humano` | **Chamadas ao modelo:** 2 | **Tempo:** 5.02 s | **Tokens:** 4271 (4201 entrada / 70 saída)
+O contato informado foi recebido e registrado.
+
+- **Execução n8n:** `#555` | **Ferramentas acionadas:** `escalonar_atendimento_humano` | **Chamadas ao modelo:** 2 | **Tempo:** 4.40 s | **Tokens (estimativa do n8n):** 2771 (2697 entrada / 74 saída)
+
+**Registro na Data table `escalonamentos`:**
+
+| protocolo | origem | setor | prioridade | prazo | situação | sessão |
+| --- | --- | --- | --- | --- | --- | --- |
+| SEMA-20261205-00556 | assistente | Coordenadoria do Cadastro Ambiental Rural | NORMAL | até 5 dias úteis | AGUARDANDO ATENDIMENTO | desafio02-roteiro-06-final |
+
+O assistente pediu o contato no primeiro turno e só chamou `escalonar_atendimento_humano` depois de recebê-lo.
 
 ## Quadro Resumo de Métricas por Turno
 
 | Roteiro | Turno | Execução | Ferramentas acionadas | Chamadas IA | Tempo (s) | Tokens entrada | Tokens saída | Tokens total |
 | :---: | :---: | :---: | :--- | :---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | #70 | `base_de_conhecimento_sema` | 2 | 7.39 | 2591 | 237 | 2828 |
-| 1 | 2 | #71 | `base_de_conhecimento_sema` | 2 | 5.13 | 5089 | 123 | 5212 |
-| 2 | 1 | #72 | `consultar_protocolo` | 2 | 3.95 | 1796 | 99 | 1895 |
-| 2 | 2 | #74 | `Nenhuma` | 1 | 1.96 | 1108 | 66 | 1174 |
-| 3 | 1 | #75 | `consultar_protocolo` | 2 | 3.13 | 1722 | 27 | 1749 |
-| 4 | 1 | #77 | `base_de_conhecimento_sema` | 2 | 2.87 | 2664 | 80 | 2744 |
-| 5 | 1 | #78 | `base_de_conhecimento_sema` | 2 | 6.02 | 2621 | 118 | 2739 |
-| 6 | 1 | #79 | `base_de_conhecimento_sema` | 2 | 6.68 | 2673 | 88 | 2761 |
-| 6 | 2 | #80 | `escalonar_atendimento_humano` | 2 | 5.02 | 4201 | 70 | 4271 |
+| 1 | 1 | #545 | `base_de_conhecimento_sema` | 2 | 7.19 | 3328 | 214 | 3542 |
+| 1 | 2 | #546 | `base_de_conhecimento_sema` | 2 | 4.39 | 5805 | 131 | 5936 |
+| 2 | 1 | #547 | `consultar_protocolo` | 2 | 2.92 | 2482 | 85 | 2567 |
+| 2 | 2 | #549 | nenhuma | 1 | 1.46 | 1414 | 62 | 1476 |
+| 3 | 1 | #550 | `consultar_protocolo` | 2 | 2.47 | 2449 | 30 | 2479 |
+| 4 | 1 | #552 | `base_de_conhecimento_sema` | 2 | 4.14 | 3385 | 58 | 3443 |
+| 5 | 1 | #553 | `base_de_conhecimento_sema` | 2 | 5.97 | 3465 | 167 | 3632 |
+| 6 | 1 | #554 | nenhuma | 1 | 2.10 | 1184 | 34 | 1218 |
+| 6 | 2 | #555 | `escalonar_atendimento_humano` | 2 | 4.40 | 2697 | 74 | 2771 |
 
-**Totais nos 6 roteiros (9 turnos):** 25373 tokens | Tempo médio por turno: 4.68 s.
+**Totais nos 6 roteiros (9 turnos):** 27064 tokens (estimativa) | tempo médio por turno: 3.89 s | turnos de 1.46 s a 7.19 s e de 1218 a 5936 tokens.

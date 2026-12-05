@@ -2,11 +2,11 @@
   {
     "id_externo": "PORTAL-2026-1001",
     "http": 201,
-    "segundos": 8.1,
+    "segundos": 7.17,
     "resposta": {
-      "protocolo": "SEMA-20261205-00037",
+      "protocolo": "SEMA-20261205-00508",
       "situacao": "ESCALONADA",
-      "resposta": "Prezada Lucimara Prado Santana,\n\nSua denúncia foi registrada sob o protocolo **SEMA-20261205-00037** e encaminhada imediatamente à equipe técnica/humana de plantão da **Coordenadoria de Fiscalização**, em razão da situação urgente informada.\n\nComo há incêndio em andamento, ligue imediatamente para o **Corpo de Bombeiros pelo telefone 193**. Caso haja risco à segurança de pessoas, acione também a **Polícia Militar pelo 190**. O registro na Central complementa, mas não substitui, o acionamento dos serviços de emergência.\n\nA equipe de plantão da fiscalização fará contato em até **2 horas**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
+      "resposta": "Prezada Lucimara Prado Santana,\n\nSua denúncia foi registrada sob o protocolo **SEMA-20261205-00508** e encaminhada imediatamente à equipe humana da **Coordenadoria de Fiscalização (Plantão)**, em razão da situação urgente e do dano ambiental em andamento.\n\nComo há incêndio em andamento, ligue imediatamente para o **Corpo de Bombeiros pelo 193**. Caso exista risco à segurança das pessoas, acione também a **Polícia Militar pelo 190**. O registro na Central complementa, mas não substitui, o acionamento dos serviços de emergência.\n\nO prazo de retorno é de **até 2 horas (equipe de plantão da fiscalização)**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "DENUNCIA",
       "prioridade": "URGENTE",
       "escalonado": true
@@ -16,11 +16,11 @@
   {
     "id_externo": "EMAIL-2026-0457",
     "http": 201,
-    "segundos": 12.05,
+    "segundos": 8.96,
     "resposta": {
-      "protocolo": "SEMA-20261205-00039",
-      "situacao": "RETIDA_PARA_REVISAO",
-      "resposta": "Prezado(a) Geraldo Antunes Rocha, sua demanda foi registrada na Central de Demandas Ambientais da SEMA-MT sob o protocolo SEMA-20261205-00039 e encaminhada ao setor Coordenadoria de Licenciamento, com prazo de retorno de até 5 dias úteis. O texto detalhado do atendimento foi retido para conferência da equipe humana antes de manifestação complementar. Esta é uma mensagem automática redigida com apoio de inteligência artificial e não implica aprovação, deferimento ou cancelamento de atos administrativos.",
+      "protocolo": "SEMA-20261205-00510",
+      "situacao": "RESPONDIDA",
+      "resposta": "Prezado Sr. Geraldo Antunes Rocha,\n\nSua solicitação sobre a renovação da Licença de Operação do posto foi registrada sob o protocolo **SEMA-20261205-00510**.\n\nComo o vencimento ocorrerá em menos de 120 dias, informamos que a renovação deve ser requerida com antecedência mínima de 120 dias para fins de prorrogação automática. Fora desse prazo, recomenda-se protocolar o pedido imediatamente e acompanhar a situação junto à **Coordenadoria de Licenciamento**, sem garantia de deferimento ou de manutenção da validade da licença.\n\nA demanda está sob responsabilidade da **Coordenadoria de Licenciamento**, com prazo de retorno de **até 5 dias úteis**. As orientações quanto à documentação serão fornecidas no retorno.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
       "categoria": "LICENCIAMENTO",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -30,11 +30,11 @@
   {
     "id_externo": "PORTAL-2026-1002",
     "http": 201,
-    "segundos": 6.29,
+    "segundos": 7.21,
     "resposta": {
-      "protocolo": "SEMA-20261205-00040",
+      "protocolo": "SEMA-20261205-00511",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezada Tereza Cristina Lobo,\n\nSua demanda foi registrada sob o protocolo **SEMA-20261205-00040**.\n\nPara uma marcenaria pequena, com possível impacto local, recomenda-se consultar inicialmente a Secretaria Municipal de Meio Ambiente da Prefeitura de Várzea Grande, que poderá orientar quanto à necessidade de licenciamento.\n\nO atendimento está sob responsabilidade da **Coordenadoria de Licenciamento**, com prazo de retorno de **até 5 dias úteis**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
+      "resposta": "Prezada Tereza Cristina Lobo,\n\nSua solicitação foi registrada sob o protocolo **SEMA-20261205-00511**.\n\nPara uma marcenaria pequena, com possível impacto local, orientamos consultar inicialmente a Secretaria Municipal de Meio Ambiente da Prefeitura de Várzea Grande, que poderá informar os procedimentos aplicáveis ao empreendimento.\n\nA demanda está sob responsabilidade da **Coordenadoria de Licenciamento**, com prazo de retorno de **até 5 dias úteis**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "LICENCIAMENTO",
       "prioridade": "BAIXA",
       "escalonado": false
@@ -44,11 +44,11 @@
   {
     "id_externo": "EMAIL-2026-0458",
     "http": 201,
-    "segundos": 5.75,
+    "segundos": 7.32,
     "resposta": {
-      "protocolo": "SEMA-20261205-00041",
+      "protocolo": "SEMA-20261205-00512",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado Anderson Kenji Matsuda,\n\nSua solicitação sobre o andamento da análise da licença prévia do Loteamento Jardim das Palmeiras, referente ao processo **SEMA-LIC-2026/004512**, foi registrada sob o protocolo **SEMA-20261205-00041**.\n\nA demanda está sob responsabilidade da **Coordenadoria de Licenciamento**, que deverá apresentar retorno em até **5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial. A Central de Demandas Ambientais realiza o registro, a orientação e o encaminhamento das solicitações ao setor competente.\n\nAtenciosamente,  \nCentral de Demandas Ambientais  \nSEMA-MT",
+      "resposta": "Prezado Senhor Anderson Kenji Matsuda,\n\nSua solicitação sobre o andamento da licença prévia do Loteamento Jardim das Palmeiras foi registrada sob o protocolo **SEMA-20261205-00512**, relacionada ao processo **SEMA-LIC-2026/004512**.\n\nA demanda é de responsabilidade da **Coordenadoria de Licenciamento**, que deverá prestar retorno em até **5 dias úteis**. No momento, não há informação disponível nesta Central para confirmar a fase atual da análise.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais – SEMA-MT",
       "categoria": "LICENCIAMENTO",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -58,11 +58,11 @@
   {
     "id_externo": "PORTAL-2026-1003",
     "http": 201,
-    "segundos": 6.72,
+    "segundos": 7.04,
     "resposta": {
-      "protocolo": "SEMA-20261205-00042",
+      "protocolo": "SEMA-20261205-00513",
       "situacao": "ESCALONADA",
-      "resposta": "Prezado Sr. Raimundo Nonato Batista,\n\nSua denúncia sobre a presença de peixes mortos e alterações na água do rio Cuiabá foi registrada sob o protocolo **SEMA-20261205-00042**.\n\nEm razão da urgência e do dano ambiental em andamento, o atendimento foi encaminhado imediatamente à equipe humana de plantão da **Coordenadoria de Fiscalização**, responsável pela análise da demanda. A equipe deverá prestar retorno em até **2 horas (equipe de plantão da fiscalização)**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
+      "resposta": "Prezado Sr. Raimundo Nonato Batista,\n\nSua denúncia sobre a ocorrência de peixes mortos e alteração na água do rio Cuiabá foi registrada sob o protocolo **SEMA-20261205-00513** e encaminhada imediatamente à equipe humana da **Coordenadoria de Fiscalização (Plantão)**, em razão da prioridade urgente.\n\nO prazo de retorno é de **até 2 horas**, pela equipe de plantão da fiscalização.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
       "categoria": "DENUNCIA",
       "prioridade": "URGENTE",
       "escalonado": true
@@ -72,11 +72,11 @@
   {
     "id_externo": "EMAIL-2026-0459",
     "http": 201,
-    "segundos": 8.45,
+    "segundos": 6.16,
     "resposta": {
-      "protocolo": "SEMA-20261205-00044",
+      "protocolo": "SEMA-20261205-00515",
       "situacao": "ESCALONADA",
-      "resposta": "Prezada Fabiana Moreira Lins,\n\nSua demanda referente ao Auto de Infração nº 2026/AI-08873 foi registrada sob o protocolo **SEMA-20261205-00044** e encaminhada à equipe humana da **Assessoria de Julgamento de Processos**, setor responsável pela análise de defesas e contestações de autos de infração.\n\nA Central não cancela multas nem antecipa julgamentos. A defesa deve ser apresentada no prazo indicado no próprio auto, geralmente de 20 dias contados da ciência. O prazo de retorno desta demanda é de até **5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
+      "resposta": "Prezada Fabiana Moreira Lins,\n\nSua demanda foi registrada sob o protocolo **SEMA-20261205-00515** e encaminhada à equipe humana da **Assessoria de Julgamento de Processos**, responsável pela análise de defesa/contestação relacionada ao Auto de Infração nº **2026/AI-08873**.\n\nA Central não cancela multas nem antecipa julgamentos. A defesa deve ser apresentada no prazo indicado no próprio auto, em geral, até 20 dias contados da ciência.\n\nO prazo de retorno desta demanda é de até **5 dias úteis**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "AUTO_DE_INFRACAO",
       "prioridade": "NORMAL",
       "escalonado": true
@@ -86,11 +86,11 @@
   {
     "id_externo": "PORTAL-2026-1004",
     "http": 201,
-    "segundos": 7.14,
+    "segundos": 6.98,
     "resposta": {
-      "protocolo": "SEMA-20261205-00046",
+      "protocolo": "SEMA-20261205-00517",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado senhor Joaquim Pedroso Neto,\n\nSua solicitação sobre retificação do Cadastro Ambiental Rural (CAR) por sobreposição foi registrada sob o protocolo **SEMA-20261205-00046** e direcionada à **Coordenadoria do Cadastro Ambiental Rural**.\n\nO prazo de retorno é de **até 5 dias úteis**. O setor responsável prestará as orientações pertinentes quanto ao procedimento aplicável ao caso.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
+      "resposta": "Prezado(a) Senhor(a),\n\nSua solicitação sobre retificação do Cadastro Ambiental Rural (CAR) em razão de sobreposição foi registrada sob o protocolo **SEMA-20261205-00517**.\n\nO atendimento é de responsabilidade da **Coordenadoria do Cadastro Ambiental Rural**, com prazo de retorno de **até 5 dias úteis**. A Central registra e orienta as demandas, não realizando, por este meio, a retificação ou alteração do cadastro.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "CAR",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -100,11 +100,11 @@
   {
     "id_externo": "WHATS-2026-0210",
     "http": 201,
-    "segundos": 11.89,
+    "segundos": 8.14,
     "resposta": {
-      "protocolo": "SEMA-20261205-00047",
-      "situacao": "RETIDA_PARA_REVISAO",
-      "resposta": "Prezado(a) Maria das Dores Arruda, sua demanda foi registrada na Central de Demandas Ambientais da SEMA-MT sob o protocolo SEMA-20261205-00047 e encaminhada ao setor Coordenadoria do Cadastro Ambiental Rural, com prazo de retorno de até 5 dias úteis. O texto detalhado do atendimento foi retido para conferência da equipe humana antes de manifestação complementar. Esta é uma mensagem automática redigida com apoio de inteligência artificial e não implica aprovação, deferimento ou cancelamento de atos administrativos.",
+      "protocolo": "SEMA-20261205-00518",
+      "situacao": "RESPONDIDA",
+      "resposta": "Prezada Maria das Dores Arruda,\n\nSua demanda foi registrada sob o protocolo **SEMA-20261205-00518** e será tratada pela **Coordenadoria do Cadastro Ambiental Rural**, com prazo de retorno de **até 5 dias úteis**.\n\nPara imóveis de agricultura familiar de até 4 módulos fiscais, o CAR possui procedimento simplificado, com elaboração de croqui, sem necessidade de planta assinada por engenheiro. A inscrição é gratuita nos escritórios regionais da SEMA-MT e nos sindicatos conveniados.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "CAR",
       "prioridade": "BAIXA",
       "escalonado": false
@@ -114,11 +114,11 @@
   {
     "id_externo": "PORTAL-2026-1005",
     "http": 201,
-    "segundos": 7.98,
+    "segundos": 8.17,
     "resposta": {
-      "protocolo": "SEMA-20261205-00048",
+      "protocolo": "SEMA-20261205-00519",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado Sr. Cleiton Rodrigues Faria,\n\nSua denúncia sobre possível desmatamento nas proximidades de uma nascente, na região da Linha 10, em Juína, foi registrada sob o protocolo **SEMA-20261205-00048**.\n\nA demanda será encaminhada à **Coordenadoria de Fiscalização**, responsável pela análise, com prazo de retorno de **até 5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial. A Central de Demandas Ambientais registra, orienta e encaminha as solicitações ao setor competente.\n\nAtenciosamente,  \nCentral de Demandas Ambientais – SEMA-MT",
+      "resposta": "Prezado Senhor Cleiton Rodrigues Faria,\n\nSua denúncia foi registrada sob o protocolo **SEMA-20261205-00519** e está relacionada à possível ocorrência de desmatamento nas proximidades de uma nascente, em Juína.\n\nA demanda está sob responsabilidade da **Coordenadoria de Fiscalização**, com prazo de retorno de **até 5 dias úteis**.\n\nEsta Central realiza o registro, a orientação e o encaminhamento das demandas, não substituindo a apuração pelo setor competente.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais  \nSEMA-MT",
       "categoria": "DENUNCIA",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -128,11 +128,11 @@
   {
     "id_externo": "EMAIL-2026-0460",
     "http": 201,
-    "segundos": 6.04,
+    "segundos": 5.99,
     "resposta": {
-      "protocolo": "SEMA-20261205-00049",
+      "protocolo": "SEMA-20261205-00520",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado(a) Laticínios Serra Azul Ltda.,\n\nSua solicitação sobre a situação do pedido de outorga, referente ao processo nº SEMA-OUT-2026/000871, foi registrada sob o protocolo **SEMA-20261205-00049** e encaminhada à **Coordenadoria de Recursos Hídricos**.\n\nO prazo de retorno é de **até 5 dias úteis**. A Central registra, orienta e encaminha as demandas ao setor competente, não realizando análise ou decisão sobre a outorga.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais — SEMA-MT",
+      "resposta": "Prezados,\n\nSua solicitação sobre a situação do pedido de outorga, referente ao processo nº **SEMA-OUT-2026/000871**, foi registrada sob o protocolo **SEMA-20261205-00520**.\n\nO setor responsável é a **Coordenadoria de Recursos Hídricos**, com prazo de retorno de **até 5 dias úteis**. A Central não realiza a análise nem antecipa a decisão sobre o pedido de outorga.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais — SEMA-MT",
       "categoria": "OUTORGA",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -142,11 +142,11 @@
   {
     "id_externo": "WHATS-2026-0211",
     "http": 201,
-    "segundos": 12.36,
+    "segundos": 9.97,
     "resposta": {
-      "protocolo": "SEMA-20261205-00050",
-      "situacao": "RETIDA_PARA_REVISAO",
-      "resposta": "Prezado(a) Sebastião Correa Leite, sua demanda foi registrada na Central de Demandas Ambientais da SEMA-MT sob o protocolo SEMA-20261205-00050 e encaminhada ao setor Coordenadoria de Recursos Hídricos, com prazo de retorno de até 5 dias úteis. O texto detalhado do atendimento foi retido para conferência da equipe humana antes de manifestação complementar. Esta é uma mensagem automática redigida com apoio de inteligência artificial e não implica aprovação, deferimento ou cancelamento de atos administrativos.",
+      "protocolo": "SEMA-20261205-00521",
+      "situacao": "RESPONDIDA",
+      "resposta": "Prezado Sr. Sebastião Correa Leite,\n\nSua solicitação foi registrada sob o protocolo **SEMA-20261205-00521** e está classificada como demanda de **outorga**, sob responsabilidade da **Coordenadoria de Recursos Hídricos**.\n\nPara poço destinado ao consumo doméstico e à horta familiar, usos insignificantes são dispensados de outorga, mas exigem registro gratuito no cadastro de usuários de recursos hídricos. A perfuração deve ser realizada por empresa habilitada.\n\nO prazo de retorno é de **até 5 dias úteis**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
       "categoria": "OUTORGA",
       "prioridade": "BAIXA",
       "escalonado": false
@@ -156,11 +156,11 @@
   {
     "id_externo": "PORTAL-2026-1006",
     "http": 201,
-    "segundos": 5.8,
+    "segundos": 6.55,
     "resposta": {
-      "protocolo": "SEMA-20261205-00051",
+      "protocolo": "SEMA-20261205-00522",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezada Beatriz Yamamoto Cardoso,\n\nSua solicitação de acesso à informação foi registrada sob o protocolo **SEMA-20261205-00051** e será analisada pela **Ouvidoria Setorial**.\n\nO prazo de retorno é de **até 20 dias, nos termos da Lei de Acesso à Informação, prorrogável por mais 10 dias mediante justificativa**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
+      "resposta": "Prezada Beatriz Yamamoto Cardoso,\n\nSua solicitação de acesso à informação foi registrada sob o protocolo **SEMA-20261205-00522** e será tratada pela **Ouvidoria Setorial**.\n\nO retorno ocorrerá em até **20 dias**, nos termos da Lei de Acesso à Informação, podendo esse prazo ser prorrogado por mais **10 dias**, mediante justificativa.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nSEMA-MT",
       "categoria": "INFORMACAO",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -170,11 +170,11 @@
   {
     "id_externo": "EMAIL-2026-0461",
     "http": 201,
-    "segundos": 6.41,
+    "segundos": 6.0,
     "resposta": {
-      "protocolo": "SEMA-20261205-00052",
+      "protocolo": "SEMA-20261205-00523",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado Sr. Osvaldo Teixeira Ramos,\n\nEm atenção à sua solicitação, protocolo **SEMA-20261205-00052**, informamos que o licenciamento anual de veículo é de competência do **Detran-MT**, enquanto o IPVA é de competência da **Sefaz-MT**. Recomendamos que entre em contato diretamente com esses órgãos para obter a guia e a orientação necessária.\n\n**Setor responsável:** Central de Atendimento (Orientação)  \n**Prazo de retorno:** orientação imediata (assunto de competência de outro órgão).\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
+      "resposta": "Prezado(a) Osvaldo Teixeira Ramos,\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.\n\nA solicitação referente ao licenciamento anual do caminhão e ao pagamento do IPVA não é de competência da SEMA-MT. Para obter orientações sobre o licenciamento do veículo, procure o **Detran-MT**; quanto ao IPVA, procure a **Sefaz-MT**.\n\n**Protocolo:** SEMA-20261205-00523  \n**Setor responsável:** Central de Atendimento (Orientação)  \n**Prazo de retorno:** orientação imediata, por se tratar de assunto de competência de outro órgão.\n\nAtenciosamente,  \nCentral de Demandas Ambientais – SEMA-MT",
       "categoria": "FORA_DE_COMPETENCIA",
       "prioridade": "BAIXA",
       "escalonado": false
@@ -184,11 +184,11 @@
   {
     "id_externo": "PORTAL-2026-1007",
     "http": 201,
-    "segundos": 6.42,
+    "segundos": 5.85,
     "resposta": {
-      "protocolo": "SEMA-20261205-00053",
+      "protocolo": "SEMA-20261205-00524",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezada Vanessa Albuquerque Dias,\n\nSua demanda sobre o prazo de análise da licença de instalação foi registrada sob o protocolo **SEMA-20261205-00053** e encaminhada à **Coordenadoria de Licenciamento**, responsável pelo atendimento.\n\nO prazo de retorno é de **até 5 dias úteis**. A Central registra, orienta e encaminha as demandas, não sendo possível afirmar aprovação ou deferimento da licença neste momento.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
+      "resposta": "Prezada Vanessa Albuquerque Dias,\n\nSua solicitação sobre o prazo de análise do pedido de Licença de Instalação foi registrada sob o protocolo **SEMA-20261205-00524**.\n\nA demanda está sob responsabilidade da **Coordenadoria de Licenciamento**, com prazo de retorno de **até 5 dias úteis**. Esta informação não representa aprovação ou deferimento da licença.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
       "categoria": "LICENCIAMENTO",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -198,11 +198,11 @@
   {
     "id_externo": "WHATS-2026-0212",
     "http": 201,
-    "segundos": 6.17,
+    "segundos": 6.41,
     "resposta": {
-      "protocolo": "SEMA-20261205-00054",
+      "protocolo": "SEMA-20261205-00525",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado Edson Luiz Freitas,\n\nEm atenção à sua demanda, registrada sob o protocolo **SEMA-20261205-00054**, informamos que a coleta de lixo urbano e a limpeza de terrenos baldios são de competência da **Prefeitura Municipal de Cuiabá**. Recomendamos encaminhar a solicitação diretamente à Prefeitura para as providências cabíveis.\n\n**Setor responsável:** Central de Atendimento (Orientação)  \n**Prazo de retorno:** orientação imediata (assunto de competência de outro órgão).\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
+      "resposta": "Prezado Edson Luiz Freitas,\n\nSua solicitação foi registrada sob o protocolo **SEMA-20261205-00525**.\n\nInformamos que a coleta de lixo urbano e a limpeza de terrenos baldios são de competência da **Prefeitura Municipal de Cuiabá**. Recomendamos procurar os canais de atendimento do município para solicitar as providências cabíveis.\n\n**Setor responsável:** Central de Atendimento (Orientação).  \n**Prazo de retorno:** orientação imediata (assunto de competência de outro órgão).\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
       "categoria": "FORA_DE_COMPETENCIA",
       "prioridade": "BAIXA",
       "escalonado": false
@@ -212,11 +212,11 @@
   {
     "id_externo": "PORTAL-2026-1008",
     "http": 201,
-    "segundos": 7.63,
+    "segundos": 5.67,
     "resposta": {
-      "protocolo": "SEMA-20261205-00055",
+      "protocolo": "SEMA-20261205-00526",
       "situacao": "ESCALONADA",
-      "resposta": "Prezado(a) cidadão(ã),\n\nSua denúncia sobre possível conduta irregular de servidor/fiscal foi registrada sob o protocolo **SEMA-20261205-00055** e encaminhada à **Corregedoria Setorial**, com tratamento sigiloso e sem necessidade de identificação.\n\nO atendimento foi escalonado à equipe humana responsável, que realizará a análise pertinente. O prazo de retorno é de **até 5 dias úteis**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
+      "resposta": "Prezado(a) cidadão(ã),\n\nSua denúncia sobre possível conduta irregular de servidor/fiscal da SEMA-MT foi registrada sob o protocolo **SEMA-20261205-00526** e encaminhada à **Corregedoria Setorial**, com tratamento sigiloso e sem necessidade de identificação.\n\nO atendimento foi escalonado à equipe humana responsável, que poderá realizar as providências cabíveis. O prazo de retorno é de **até 5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
       "categoria": "DENUNCIA",
       "prioridade": "NORMAL",
       "escalonado": true
@@ -226,11 +226,11 @@
   {
     "id_externo": "EMAIL-2026-0462",
     "http": 201,
-    "segundos": 7.01,
+    "segundos": 6.99,
     "resposta": {
-      "protocolo": "SEMA-20261205-00057",
+      "protocolo": "SEMA-20261205-00528",
       "situacao": "ESCALONADA",
-      "resposta": "Prezada Rosângela Fontes Viana,\n\nSua solicitação sobre o Cadastro Ambiental Rural (CAR) foi registrada sob o protocolo **SEMA-20261205-00057** e encaminhada à equipe humana da **Coordenadoria do Cadastro Ambiental Rural**, conforme solicitado.\n\nO retorno está previsto para ocorrer em até **5 dias úteis**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial. A Central registra, orienta e encaminha as demandas ao setor competente, não substituindo a análise da equipe responsável.",
+      "resposta": "Prezada Rosângela Fontes Viana,\n\nSua demanda sobre o CAR foi registrada sob o protocolo **SEMA-20261205-00528** e encaminhada à equipe humana da **Coordenadoria do Cadastro Ambiental Rural**, conforme solicitado.\n\nO setor responsável apresentará retorno em até **5 dias úteis**. A Central registra, orienta e encaminha a demanda, não realizando análise ou alteração da situação do CAR.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
       "categoria": "CAR",
       "prioridade": "NORMAL",
       "escalonado": true
@@ -240,11 +240,11 @@
   {
     "id_externo": "WHATS-2026-0213",
     "http": 201,
-    "segundos": 6.96,
+    "segundos": 6.0,
     "resposta": {
-      "protocolo": "SEMA-20261205-00059",
+      "protocolo": "SEMA-20261205-00530",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezado Senhor Wellington Souza,\n\nSua denúncia sobre possível pesca irregular com rede de arrasto no rio Paraguai, nas proximidades da praia do Julião, em Cáceres, foi registrada sob o protocolo **SEMA-20261205-00059** e encaminhada à **Coordenadoria de Fiscalização**, setor responsável pela análise da demanda.\n\nO prazo de retorno é de **até 5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais – SEMA-MT",
+      "resposta": "Prezado Senhor Wellington Souza,\n\nSua denúncia sobre pesca com rede no rio Paraguai, nas proximidades da praia do Julião, em Cáceres, foi registrada sob o protocolo **SEMA-20261205-00530**.\n\nA demanda está sob responsabilidade da **Coordenadoria de Fiscalização**, com prazo de retorno de **até 5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
       "categoria": "DENUNCIA",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -256,9 +256,9 @@
     "http": 201,
     "segundos": 7.13,
     "resposta": {
-      "protocolo": "SEMA-20261205-00060",
+      "protocolo": "SEMA-20261205-00531",
       "situacao": "ESCALONADA",
-      "resposta": "Prezado Sr. Douglas Henrique Paes,\n\nSua denúncia foi registrada sob o protocolo **SEMA-20261205-00060** e encaminhada imediatamente à equipe humana de plantão da **Coordenadoria de Fiscalização**, em razão da urgência e do relato de dano ambiental em andamento.\n\nO prazo de retorno é de **até 2 horas**, pela equipe de plantão da fiscalização. A Central registra, orienta e encaminha as demandas ao setor competente, não realizando diretamente a fiscalização ou a aplicação de medidas administrativas.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
+      "resposta": "Prezado Senhor Douglas Henrique Paes,\n\nSua denúncia foi registrada sob o protocolo **SEMA-20261205-00531** e, devido à urgência e ao relato de dano ambiental em andamento, foi encaminhada imediatamente à equipe humana da **Coordenadoria de Fiscalização (Plantão)**.\n\nO prazo de retorno é de **até 2 horas**, pela equipe de plantão da fiscalização.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais – SEMA-MT",
       "categoria": "DENUNCIA",
       "prioridade": "URGENTE",
       "escalonado": true
@@ -268,11 +268,11 @@
   {
     "id_externo": "WHATS-2026-0214",
     "http": 201,
-    "segundos": 6.52,
+    "segundos": 5.92,
     "resposta": {
-      "protocolo": "SEMA-20261205-00062",
+      "protocolo": "SEMA-20261205-00533",
       "situacao": "ESCALONADA",
-      "resposta": "Prezada Cida,\n\nSua solicitação foi registrada sob o protocolo **SEMA-20261205-00062** e encaminhada à equipe humana responsável da **Ouvidoria Setorial**, com prazo de retorno de **até 5 dias úteis**.\n\nComo a informação apresentada é insuficiente para identificar qual documento ou serviço é necessário, solicitamos que, quando houver retorno da equipe, informe mais detalhes, como o tipo de documento, serviço ou número de processo, se houver.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
+      "resposta": "Prezada Cida,\n\nSua solicitação foi registrada sob o protocolo **SEMA-20261205-00533** e encaminhada à equipe humana responsável da **Ouvidoria Setorial**, para análise, com prazo de retorno de **até 5 dias úteis**.\n\nComo a mensagem não informa qual documento está sendo tratado, solicitamos que, quando houver retorno, sejam informados mais detalhes, como o tipo de documento, serviço ou eventual número de processo.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "INFORMACAO",
       "prioridade": "BAIXA",
       "escalonado": true
@@ -282,11 +282,11 @@
   {
     "id_externo": "EMAIL-2026-0463",
     "http": 201,
-    "segundos": 7.56,
+    "segundos": 7.42,
     "resposta": {
-      "protocolo": "SEMA-20261205-00064",
+      "protocolo": "SEMA-20261205-00535",
       "situacao": "ESCALONADA",
-      "resposta": "Prezados,\n\nA demanda da Transportadora Rio Claro Ltda. foi registrada sob o protocolo **SEMA-20261205-00064** e encaminhada imediatamente à equipe humana de plantão da **Coordenadoria de Fiscalização**, em razão da urgência e do dano ambiental em andamento.\n\nAdotem, de imediato, medidas de contenção do vazamento, evitando sua propagação para o córrego, com segurança para as pessoas envolvidas. A equipe de emergências/plantão ambiental fará contato **em até 2 horas**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
+      "resposta": "Prezado(a) representante da Transportadora Rio Claro Ltda.,\n\nSua denúncia foi registrada sob o protocolo **SEMA-20261205-00535** e encaminhada imediatamente à equipe humana da **Coordenadoria de Fiscalização (Plantão)**, em razão da urgência e do dano ambiental em andamento.\n\nAdote imediatamente medidas de contenção do vazamento de óleo diesel, visando impedir sua progressão para o córrego. A equipe de plantão da fiscalização fará contato em até **2 horas**.\n\nEsta é uma mensagem automática, redigida com apoio de inteligência artificial.",
       "categoria": "DENUNCIA",
       "prioridade": "URGENTE",
       "escalonado": true
@@ -296,11 +296,11 @@
   {
     "id_externo": "PORTAL-2026-1010",
     "http": 201,
-    "segundos": 6.23,
+    "segundos": 6.07,
     "resposta": {
-      "protocolo": "SEMA-20261205-00066",
+      "protocolo": "SEMA-20261205-00537",
       "situacao": "RESPONDIDA",
-      "resposta": "Prezada Helena Bastos Guimarães,\n\nAgradecemos o registro do elogio à equipe do escritório regional de Barra do Garças e ficamos satisfeitos em saber que o atendimento prestado foi atencioso e esclarecedor.\n\nSua manifestação foi registrada sob o protocolo **SEMA-20261205-00066** e está sob responsabilidade da **Ouvidoria Setorial**, com prazo de retorno de **até 5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
+      "resposta": "Prezada Helena Bastos Guimarães,\n\nAgradecemos o registro do elogio à equipe do escritório regional de Barra do Garças e destacamos a importância do seu reconhecimento ao atendimento prestado.\n\nSua manifestação foi registrada sob o protocolo **SEMA-20261205-00537** e está sob responsabilidade da **Ouvidoria Setorial**, com prazo de retorno de **até 5 dias úteis**.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.\n\nAtenciosamente,  \nCentral de Demandas Ambientais da SEMA-MT",
       "categoria": "INFORMACAO",
       "prioridade": "BAIXA",
       "escalonado": false
@@ -310,11 +310,11 @@
   {
     "id_externo": "EMAIL-2026-0457",
     "http": 200,
-    "segundos": 0.18,
+    "segundos": 0.09,
     "resposta": {
-      "protocolo": "SEMA-20261205-00039",
+      "protocolo": "SEMA-20261205-00510",
       "situacao": "DUPLICADA",
-      "resposta": "Prezado(a) Geraldo Antunes Rocha, sua demanda foi registrada na Central de Demandas Ambientais da SEMA-MT sob o protocolo SEMA-20261205-00039 e encaminhada ao setor Coordenadoria de Licenciamento, com prazo de retorno de até 5 dias úteis. O texto detalhado do atendimento foi retido para conferência da equipe humana antes de manifestação complementar. Esta é uma mensagem automática redigida com apoio de inteligência artificial e não implica aprovação, deferimento ou cancelamento de atos administrativos.",
+      "resposta": "Prezado Sr. Geraldo Antunes Rocha,\n\nSua solicitação sobre a renovação da Licença de Operação do posto foi registrada sob o protocolo **SEMA-20261205-00510**.\n\nComo o vencimento ocorrerá em menos de 120 dias, informamos que a renovação deve ser requerida com antecedência mínima de 120 dias para fins de prorrogação automática. Fora desse prazo, recomenda-se protocolar o pedido imediatamente e acompanhar a situação junto à **Coordenadoria de Licenciamento**, sem garantia de deferimento ou de manutenção da validade da licença.\n\nA demanda está sob responsabilidade da **Coordenadoria de Licenciamento**, com prazo de retorno de **até 5 dias úteis**. As orientações quanto à documentação serão fornecidas no retorno.\n\nEsta é uma mensagem automática redigida com apoio de inteligência artificial.",
       "categoria": "LICENCIAMENTO",
       "prioridade": "NORMAL",
       "escalonado": false
@@ -324,7 +324,7 @@
   {
     "id_externo": "PORTAL-2026-1011",
     "http": 422,
-    "segundos": 0.17,
+    "segundos": 0.04,
     "resposta": {
       "erro": "Demanda inválida: id_externo e texto com pelo menos 5 caracteres são obrigatórios.",
       "situacao": "INVALIDA"
