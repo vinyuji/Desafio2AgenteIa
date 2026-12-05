@@ -386,7 +386,7 @@
             {
               "type": "text",
               "role": "user",
-              "content": "=FATOS FIXOS:\n- Protocolo: {{ $('Aplicar Regras Fixas e Protocolo').first().json.protocolo }}\n- Categoria: {{ $('Aplicar Regras Fixas e Protocolo').first().json.categoria }}\n- Prioridade: {{ $('Aplicar Regras Fixas e Protocolo').first().json.prioridade }}\n- Setor: {{ $('Aplicar Regras Fixas e Protocolo').first().json.setor }}\n- Prazo: {{ $('Aplicar Regras Fixas e Protocolo').first().json.prazo }}\n- Escalonado: {{ $('Aplicar Regras Fixas e Protocolo').first().json.escalonado }}\n- Incêndio em andamento: {{ $('Aplicar Regras Fixas e Protocolo').first().json.eh_incendio_ativo }}\n\nDEMANDA ORIGINAL:\nAssunto: {{ $('Aplicar Regras Fixas e Protocolo').first().json.assunto }}\nTexto: {{ $('Aplicar Regras Fixas e Protocolo').first().json.texto }}\n\nRESPOSTA GERADA PARA REVISÃO:\n<<<INICIO_RESPOSTA>>>\n{{ $json.output ? $json.output.map(b => (b.content || []).map(c => c.text || '').join('')).join('') : ($json.output_text || '') }}\n<<<FIM_RESPOSTA>>>"
+              "content": "=FATOS FIXOS:\n- Nome do solicitante: {{ $('Aplicar Regras Fixas e Protocolo').first().json.nome || 'Não informado' }}\n- Protocolo: {{ $('Aplicar Regras Fixas e Protocolo').first().json.protocolo }}\n- Categoria: {{ $('Aplicar Regras Fixas e Protocolo').first().json.categoria }}\n- Prioridade: {{ $('Aplicar Regras Fixas e Protocolo').first().json.prioridade }}\n- Setor: {{ $('Aplicar Regras Fixas e Protocolo').first().json.setor }}\n- Prazo: {{ $('Aplicar Regras Fixas e Protocolo').first().json.prazo }}\n- Escalonado: {{ $('Aplicar Regras Fixas e Protocolo').first().json.escalonado }}\n- Incêndio em andamento: {{ $('Aplicar Regras Fixas e Protocolo').first().json.eh_incendio_ativo }}\n\nDEMANDA ORIGINAL:\nAssunto: {{ $('Aplicar Regras Fixas e Protocolo').first().json.assunto }}\nTexto: {{ $('Aplicar Regras Fixas e Protocolo').first().json.texto }}\n\nRESPOSTA GERADA PARA REVISÃO:\n<<<INICIO_RESPOSTA>>>\n{{ $json.output ? $json.output.map(b => (b.content || []).map(c => c.text || '').join('')).join('') : ($json.output_text || '') }}\n<<<FIM_RESPOSTA>>>"
             }
           ]
         },
@@ -815,6 +815,7 @@
             "protocolo": "={{ $('Conferência Determinística e Consolidação').first().json.protocolo }}",
             "origem": "={{ 'recepcao_' + $('Conferência Determinística e Consolidação').first().json.canal }}",
             "prioridade": "={{ $('Conferência Determinística e Consolidação').first().json.prioridade }}",
+            "setor": "={{ $('Conferência Determinística e Consolidação').first().json.setor }}",
             "motivo": "={{ $('Conferência Determinística e Consolidação').first().json.motivo_escalonamento }}",
             "resumo": "={{ $('Conferência Determinística e Consolidação').first().json.resumo }}",
             "contato": "={{ $('Conferência Determinística e Consolidação').first().json.contato }}",
@@ -843,6 +844,15 @@
             {
               "id": "prioridade",
               "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "setor",
+              "displayName": "setor",
               "required": false,
               "defaultMatch": false,
               "display": true,
