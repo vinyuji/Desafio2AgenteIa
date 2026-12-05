@@ -1,5 +1,10 @@
 # Desafio 02 — Central de Demandas Ambientais com n8n
 
+**Dupla:**
+
+- Vinycius Yuji Mogami
+- Victor Griggi Moreira Regis da Silva
+
 Entrega do Desafio 02 do curso Formação em IA (UNEMAT/RISC): uma central de
 demandas da SEMA-MT, em cenário hipotético, feita em sete workflows do
 n8n 2.42.5.

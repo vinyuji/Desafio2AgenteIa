@@ -1,5 +1,10 @@
 # Central de Demandas Ambientais — Desafio 02 (n8n 2.42.5)
 
+**Dupla:**
+
+- Vinycius Yuji Mogami
+- Victor Griggi Moreira Regis da Silva
+
 Implementação completa da **Central de Demandas Ambientais da SEMA-MT** (cenário hipotético do curso Formação em IA – UNEMAT/RISC), construída inteiramente no **n8n 2.42.5** com sete workflows integrados, três Data tables, base vetorial local (`Simple Vector Store`), assistente conversacional com ferramentas e relatório diário agendado.
 
 ---
