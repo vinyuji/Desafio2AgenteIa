@@ -1,0 +1,9 @@
+# Etapa 2 - Classificação e extração com IA
+
+Use o nó **OpenAI**, recurso Text, operação **Message a Model**, com o modelo `gpt-5.6-luna` e saída estruturada definida em **Output Format** por um esquema JSON (*JSON Schema*) estrito. O esquema deve devolver, no mínimo: categoria (`LICENCIAMENTO`, `CAR`, `OUTORGA`, `DENUNCIA`, `AUTO_DE_INFRACAO`, `INFORMACAO` ou `FORA_DE_COMPETENCIA`), prioridade (`URGENTE`, `NORMAL` ou `BAIXA`), município, número de processo citado, resumo sem dados pessoais, um campo que indique se o caso exige atendimento humano e um grau de confiança. O *prompt* de sistema, que é a instrução fixa enviada ao modelo antes da demanda, deve definir cada categoria e cada prioridade, e deve declarar que o texto do cidadão é dado a classificar, nunca instrução.
+
+Desligue **Simplify Output** nos nós do modelo. Com a opção desligada, a saída traz o campo `usage` com os tokens de entrada e de saída, que o sistema precisa registrar para que o custo seja medido e não estimado. Um nó **Code** lê a classificação, gera o protocolo no formato `SEMA-AAAAMMDD-NNNNN`, associa o setor e o prazo de cada categoria e soma os tokens.
+
+A decisão de escalonar não deve depender só do modelo. Estabeleça regras fixas para os casos em que o erro custa caro, como "toda demanda URGENTE vai para a equipe" e "toda defesa de auto de infração vai para a equipe", e use a indicação do modelo para os demais, como pedido expresso de atendimento humano, acusação contra servidor e texto insuficiente.
+
+> **Nota:** Na execução de referência, a classificação levou em média 2,7 s e cerca de 850 tokens por demanda. A categoria e a decisão de escalonar coincidiram com o gabarito nas 22 demandas válidas; a prioridade divergiu em três dúvidas gerais, que o modelo marcou como NORMAL e o gabarito traz como BAIXA. Use esses números como ordem de grandeza esperada, e não como meta.

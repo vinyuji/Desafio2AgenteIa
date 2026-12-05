@@ -1,0 +1,7 @@
+# Etapa 3 - Resposta gerada e revisada
+
+Gere a resposta ao cidadão com uma segunda chamada ao modelo, a partir de fatos fixos: nome, protocolo, categoria, setor, prazo e indicação de escalonamento. A resposta deve citar o protocolo exatamente, informar setor e prazo sem inventar outros, orientar a ligação para o Corpo de Bombeiros (193) quando houver incêndio em andamento e indicar o órgão competente quando o assunto não for da SEMA-MT. Ela também deve declarar que é mensagem automática redigida com apoio de inteligência artificial, e não pode, em hipótese alguma, afirmar que algo foi aprovado, deferido ou cancelado.
+
+Revise a resposta antes do envio, com uma terceira chamada ao modelo que devolva um esquema simples, como `{aprovada, problemas}`, e acrescente no nó **Code** ao menos uma conferência que não dependa de modelo, como a presença do protocolo no texto. Quando a revisão reprovar a resposta, o sistema envia uma mensagem padrão montada pelo próprio workflow e guarda o texto gerado para revisão humana. Registre a demanda na Data table e devolva ao portal o JSON do contrato com **Respond to Webhook**, com HTTP 201.
+
+> **Atenção:** Na execução de referência, o revisor reteve 2 das 22 respostas, e nas duas a retenção foi excesso de cautela, e não erro do redator. O revisor automático erra para o lado seguro, o que é desejável, mas a taxa de retenção precisa ser acompanhada, porque cada resposta retida é trabalho manual que volta para a equipe.
