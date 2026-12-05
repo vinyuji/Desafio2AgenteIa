@@ -1,0 +1,175 @@
+{
+  "name": "03 - Consulta de Protocolo",
+  "nodes": [
+    {
+      "id": "fc536e65-ba78-4d42-8170-827e922d4e8e",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "protocolo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "50d20df5-5733-4480-a044-2006c69c8d3e",
+      "name": "Normalizar Protocolo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const p = String($input.first().json.protocolo || '').trim().toUpperCase();\nreturn [{ json: { protocolo: p } }];"
+      }
+    },
+    {
+      "id": "e968f639-bdfb-4731-aa22-193e6f1322ea",
+      "name": "Buscar em Demandas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        300
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tSoZVUmlC2Se5dGg",
+          "cachedResultName": "demandas"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "protocolo",
+              "condition": "eq",
+              "keyValue": "={{ $('Normalizar Protocolo').first().json.protocolo }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      }
+    },
+    {
+      "id": "bece0a57-b071-4717-8829-19b4bacd87a5",
+      "name": "Buscar em Escalonamentos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        300
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VNriaJeAuG0Ty7xn",
+          "cachedResultName": "escalonamentos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "protocolo",
+              "condition": "eq",
+              "keyValue": "={{ $('Normalizar Protocolo').first().json.protocolo }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      }
+    },
+    {
+      "id": "b1417d1a-7909-4917-b777-742e1f0488a7",
+      "name": "Montar Retorno Sem Dados Pessoais",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const protocoloBuscado = $('Normalizar Protocolo').first().json.protocolo;\nconst demItem = $('Buscar em Demandas').first()?.json || {};\nconst escItem = $('Buscar em Escalonamentos').first()?.json || {};\n\nconst temDemanda = Boolean(demItem && demItem.protocolo);\nconst temEscalonamento = Boolean(escItem && escItem.protocolo);\n\nif (!temDemanda && !temEscalonamento) {\n  return [{\n    json: {\n      encontrado: false,\n      protocolo: protocoloBuscado,\n      mensagem: `Nenhum registro encontrado para o protocolo ${protocoloBuscado}. Verifique se o número foi digitado corretamente.`\n    }\n  }];\n}\n\n// IMPORTANTE: LGPD - retornar apenas situação, setor, prazo e datas; NUNCA nome, email, telefone ou texto!\nconst resultado = {\n  encontrado: true,\n  protocolo: protocoloBuscado,\n  situacao: temEscalonamento ? escItem.situacao : demItem.situacao,\n  situacao_demanda: temDemanda ? demItem.situacao : null,\n  situacao_escalonamento: temEscalonamento ? escItem.situacao : null,\n  setor: temDemanda ? demItem.setor : escItem.setor,\n  prazo: temEscalonamento ? escItem.prazo : demItem.prazo,\n  prioridade: temDemanda ? demItem.prioridade : escItem.prioridade,\n  categoria: temDemanda ? demItem.categoria : 'ATENDIMENTO_ASSISTENTE',\n  data_recebimento: temDemanda ? demItem.recebido_em : null,\n  data_registro: temDemanda ? demItem.registrado_em : escItem.criado_em,\n  data_escalonamento: temEscalonamento ? escItem.criado_em : null,\n  escalonado: temEscalonamento || Boolean(demItem.escalonado)\n};\n\nreturn [{ json: resultado }];"
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Protocolo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Protocolo": {
+      "main": [
+        [
+          {
+            "node": "Buscar em Demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar em Demandas": {
+      "main": [
+        [
+          {
+            "node": "Buscar em Escalonamentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar em Escalonamentos": {
+      "main": [
+        [
+          {
+            "node": "Montar Retorno Sem Dados Pessoais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cuiaba",
+    "errorWorkflow": "4uUeupJFwjgRjBI2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

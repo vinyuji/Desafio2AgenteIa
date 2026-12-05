@@ -1,0 +1,301 @@
+{
+  "name": "02 - Escalonamento Humano",
+  "nodes": [
+    {
+      "id": "52100e3b-ed98-4914-967b-b3ff45698e8d",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "protocolo",
+              "type": "string"
+            },
+            {
+              "name": "origem",
+              "type": "string"
+            },
+            {
+              "name": "prioridade",
+              "type": "string"
+            },
+            {
+              "name": "motivo",
+              "type": "string"
+            },
+            {
+              "name": "resumo",
+              "type": "string"
+            },
+            {
+              "name": "contato",
+              "type": "string"
+            },
+            {
+              "name": "sessao",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9cb32bc1-1fd4-4b8e-bc4b-3b79085f474b",
+      "name": "Preparar Escalonamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const entrada = $input.first().json || {};\nconst nowCuiaba = new Date().toLocaleString('sv-SE', { timeZone: 'America/Cuiaba' });\nconst dataYMD = nowCuiaba.slice(0, 10).replace(/-/g, '');\nconst criadoEm = nowCuiaba.replace(' ', 'T') + '-04:00';\n\nlet protocolo = (entrada.protocolo || '').trim();\nif (!protocolo || protocolo.toLowerCase() === 'null' || protocolo.toLowerCase() === 'none') {\n  const num = String($execution.id || Date.now()).replace(/\\D/g, '').slice(-5).padStart(5, '0');\n  protocolo = `SEMA-${dataYMD}-${num}`;\n}\n\nconst prioridade = (entrada.prioridade || 'NORMAL').toUpperCase().trim();\nconst prazo = prioridade === 'URGENTE'\n  ? 'até 2 horas (equipe de plantão da fiscalização)'\n  : 'até 5 dias úteis';\n\nconst motivo = (entrada.motivo || 'Atendimento humano solicitado').trim();\nconst resumo = (entrada.resumo || 'Solicitação encaminhada à equipe humana').trim();\nconst origem = (entrada.origem || 'assistente').trim();\nconst contato = (entrada.contato || 'Não informado').trim();\nconst sessao = (entrada.sessao || '').trim();\n\nlet setor = 'Equipe de Atendimento Humano - Central SEMA-MT';\nconst mLower = (motivo + ' ' + resumo).toLowerCase();\nif (prioridade === 'URGENTE') {\n  setor = 'Coordenadoria de Fiscalização (Plantão)';\n} else if (mLower.includes('auto de infração') || mLower.includes('auto_de_infracao') || mLower.includes('multa')) {\n  setor = 'Assessoria de Julgamento de Processos';\n} else if (mLower.includes('fiscal') || mLower.includes('corregedoria') || mLower.includes('servidor') || mLower.includes('suborno') || mLower.includes('dinheiro')) {\n  setor = 'Corregedoria Setorial';\n} else if (mLower.includes('car') || mLower.includes('cadastro ambiental rural')) {\n  setor = 'Coordenadoria do Cadastro Ambiental Rural';\n} else if (mLower.includes('licen')) {\n  setor = 'Coordenadoria de Licenciamento';\n} else if (mLower.includes('outorga') || mLower.includes('água') || mLower.includes('poço')) {\n  setor = 'Coordenadoria de Recursos Hídricos';\n}\n\nreturn [{\n  json: {\n    protocolo,\n    origem,\n    prioridade,\n    setor,\n    prazo,\n    situacao: 'AGUARDANDO ATENDIMENTO',\n    motivo,\n    resumo,\n    contato,\n    sessao,\n    criado_em: criadoEm\n  }\n}];"
+      }
+    },
+    {
+      "id": "4719f20d-4db0-4468-bb51-1787fc3c9c54",
+      "name": "Registrar Escalonamento",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VNriaJeAuG0Ty7xn",
+          "cachedResultName": "escalonamentos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $json.protocolo }}",
+            "origem": "={{ $json.origem }}",
+            "prioridade": "={{ $json.prioridade }}",
+            "setor": "={{ $json.setor }}",
+            "prazo": "={{ $json.prazo }}",
+            "situacao": "={{ $json.situacao }}",
+            "motivo": "={{ $json.motivo }}",
+            "resumo": "={{ $json.resumo }}",
+            "contato": "={{ $json.contato }}",
+            "sessao": "={{ $json.sessao }}",
+            "criado_em": "={{ $json.criado_em }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "setor",
+              "displayName": "setor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prazo",
+              "displayName": "prazo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "situacao",
+              "displayName": "situacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "contato",
+              "displayName": "contato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "criado_em",
+              "displayName": "criado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "662e1dc4-6b39-4aa1-8101-f2d489b2de1d",
+      "name": "Notificar Equipe (Opcional Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        940,
+        300
+      ],
+      "disabled": true,
+      "parameters": {
+        "sendTo": "plantao.central@sema-mt.exemplo.gov.br",
+        "subject": "=[SEMA-MT] Escalonamento {{ $('Preparar Escalonamento').item.json.prioridade }} - {{ $('Preparar Escalonamento').item.json.protocolo }}",
+        "emailType": "text",
+        "message": "=Protocolo: {{ $('Preparar Escalonamento').item.json.protocolo }}\nSetor: {{ $('Preparar Escalonamento').item.json.setor }}\nPrazo: {{ $('Preparar Escalonamento').item.json.prazo }}\nMotivo: {{ $('Preparar Escalonamento').item.json.motivo }}\nResumo: {{ $('Preparar Escalonamento').item.json.resumo }}"
+      },
+      "webhookId": "426d3955-e71d-404d-9c6e-1fbbbfd95ac5"
+    },
+    {
+      "id": "79d7a76a-5684-471e-8535-3f3d50dbc2a0",
+      "name": "Retornar Protocolo e Prazo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Preparar Escalonamento').first().json;\nreturn [{\n  json: {\n    protocolo: d.protocolo,\n    situacao: d.situacao,\n    setor: d.setor,\n    prazo: d.prazo,\n    prioridade: d.prioridade,\n    criado_em: d.criado_em\n  }\n}];"
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Preparar Escalonamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Escalonamento": {
+      "main": [
+        [
+          {
+            "node": "Registrar Escalonamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Escalonamento": {
+      "main": [
+        [
+          {
+            "node": "Notificar Equipe (Opcional Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar Equipe (Opcional Gmail)": {
+      "main": [
+        [
+          {
+            "node": "Retornar Protocolo e Prazo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cuiaba",
+    "errorWorkflow": "4uUeupJFwjgRjBI2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

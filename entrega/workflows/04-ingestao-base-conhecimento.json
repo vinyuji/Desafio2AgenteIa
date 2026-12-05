@@ -1,0 +1,202 @@
+{
+  "name": "04 - Ingestão da Base de Conhecimento",
+  "nodes": [
+    {
+      "id": "388731de-f352-4e79-87fa-23f821044d76",
+      "name": "Execução Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "262144f0-3a93-4aee-b118-a7999c446582",
+      "name": "Webhook Recarregar Base",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        180,
+        400
+      ],
+      "webhookId": "desafio02-recarregar-base-webhook-id",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Header Auth Central"
+        }
+      },
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "desafio02-recarregar-base",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "94084358-5a15-4e8e-9310-4b0b43ab55af",
+      "name": "Ler Documentos do Setor",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/home/yuji/.n8n-files/desafio02/documentos/*.md",
+        "options": {}
+      }
+    },
+    {
+      "id": "fe79aeae-fa1d-4d3c-b58a-e5ea5e527e64",
+      "name": "Simple Vector Store (Inserir)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "sema_mt_base_conhecimento"
+        },
+        "clearStore": true,
+        "embeddingBatchSize": 200
+      }
+    },
+    {
+      "id": "4680f357-2adc-48c2-8768-8c22f285dccc",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        540
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI (curso)"
+        }
+      },
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      }
+    },
+    {
+      "id": "50fd93d5-5804-4995-9f6f-9be3e1e42533",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        840,
+        540
+      ],
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "textLoader",
+        "textSplittingMode": "simple",
+        "options": {}
+      }
+    },
+    {
+      "id": "1a0e97d3-24ec-4480-bc53-3b247156ebd9",
+      "name": "Resumo da Ingestão",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn [{\n  json: {\n    status: 'ok',\n    memoria: 'sema_mt_base_conhecimento',\n    trechos_ingeridos: items.length,\n    atualizado_em: new Date().toLocaleString('sv-SE', { timeZone: 'America/Cuiaba' }).replace(' ', 'T') + '-04:00'\n  }\n}];"
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execução Manual": {
+      "main": [
+        [
+          {
+            "node": "Ler Documentos do Setor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Recarregar Base": {
+      "main": [
+        [
+          {
+            "node": "Ler Documentos do Setor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Documentos do Setor": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store (Inserir)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store (Inserir)": {
+      "main": [
+        [
+          {
+            "node": "Resumo da Ingestão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store (Inserir)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store (Inserir)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cuiaba",
+    "errorWorkflow": "4uUeupJFwjgRjBI2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

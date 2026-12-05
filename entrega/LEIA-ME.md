@@ -1,0 +1,179 @@
+# Central de Demandas Ambientais — Desafio 02 (n8n 2.42.5)
+
+Implementação completa da **Central de Demandas Ambientais da SEMA-MT** (cenário hipotético do curso Formação em IA – UNEMAT/RISC), construída inteiramente no **n8n 2.42.5** com sete workflows integrados, três Data tables, base vetorial local (`Simple Vector Store`), assistente conversacional com ferramentas e relatório diário agendado.
+
+---
+
+## 1. Arquitetura do Sistema
+
+O sistema é composto por **3 Data tables** (`demandas`, `escalonamentos` e `falhas`) e **7 workflows** publicados:
+
+| Arquivo | Workflow no n8n | Função principal |
+| :--- | :--- | :--- |
+| `workflows/01-recepcao-de-demandas.json` | `01 - Recepção de Demandas` | Webhook (`POST /webhook/desafio02-demandas`) com Header Auth (`X-Chave-Central`), validação HTTP 422, deduplicação por `id_externo`, classificação estruturada (`gpt-5.6-luna`), regras fixas + protocolo `SEMA-AAAAMMDD-NNNNN`, redação, revisão (IA + conferência determinística), registro em Data table, sub-workflow de escalonamento e resposta HTTP 201 |
+| `workflows/02-escalonamento-humano.json` | `02 - Escalonamento Humano` | Sub-workflow único (`When Executed by Another Workflow`) que grava na fila `escalonamentos` (`AGUARDANDO ATENDIMENTO`), define prazo por prioridade e devolve protocolo e prazo (gerando protocolo quando acionado pelo assistente). Inclui nó Gmail desativado pronto para extensão opcional |
+| `workflows/03-consulta-de-protocolo.json` | `03 - Consulta de Protocolo` | Consulta `demandas` e `escalonamentos` pelo protocolo e devolve **apenas** situação, setor, prazo, prioridade, categoria e datas — sem nome, e-mail, telefone ou texto |
+| `workflows/04-ingestao-base-conhecimento.json` | `04 - Ingestão da Base de Conhecimento` | Lê os 6 arquivos `.md` de `~/.n8n-files/desafio02/documentos/` e carrega os 17 trechos na `Simple Vector Store` (`text-embedding-3-small`). Possui gatilho manual e webhook protegido (`POST /webhook/desafio02-recarregar-base`) para recarga após reinício do servidor |
+| `workflows/05-assistente-da-central.json` | `05 - Assistente da Central` | `Chat Trigger` hospedado + `AI Agent` (`gpt-5.6-luna`) + `Simple Memory` + 3 ferramentas (`base_de_conhecimento_sema`, `consultar_protocolo` e `escalonar_atendimento_humano`) |
+| `workflows/06-relatorio-diario.json` | `06 - Relatório Diário` | `Schedule Trigger` às 18h no fuso `America/Cuiaba` (além de gatilho manual e webhook sob demanda). Calcula todos os números das últimas 24h via nó `Code`, usa o modelo apenas para 1 parágrafo de síntese e grava `~/.n8n-files/desafio02/relatorios/relatorio-AAAA-MM-DD.md` |
+| `workflows/07-tratamento-de-falhas.json` | `07 - Tratamento de Falhas` | `Error Trigger` publicado e vinculado como *Error workflow* nos outros seis workflows; grava toda falha na Data table `falhas` |
+
+---
+
+## 2. Como Importar e Executar
+
+### Pré-requisitos
+- **n8n 2.42.5** em execução local (`http://localhost:5678`) — todas as execuções devem ocorrer via editor ou webhooks com o servidor no ar (não usar `n8n execute` via CLI).
+- **Python 3.10+** com `httpx` e `python-dotenv`.
+- Variáveis configuradas no `.env` (nunca nos arquivos JSON exportados):
+  - `OPENAI_API_KEY` (ou `OPENAI-API_KEY`) com acesso aos modelos `gpt-5.6-luna` e `text-embedding-3-small`;
+  - `DESAFIO02_CHAVE_WEBHOOK` com a chave secreta do cabeçalho `X-Chave-Central`;
+  - `N8N_URL=http://127.0.0.1:5678`.
+
+### Passo a passo
+1. **Copiar os documentos da base de conhecimento** para a pasta permitida pelo n8n 2.x:
+   ```bash
+   mkdir -p ~/.n8n-files/desafio02/documentos ~/.n8n-files/desafio02/relatorios
+   cp exemplos/documentos/*.md ~/.n8n-files/desafio02/documentos/
+   ```
+2. **Criar as credenciais no n8n** (mesmos nomes referenciados nos JSONs):
+   - `OpenAI (curso)` (tipo *OpenAI API*) com a chave da OpenAI;
+   - `Header Auth Central` (tipo *Header Auth*) com Name `X-Chave-Central` e Value igual a `DESAFIO02_CHAVE_WEBHOOK`.
+3. **Criar as 3 Data tables no projeto:**
+   - `demandas`: `protocolo`, `id_externo`, `canal`, `nome`, `email`, `telefone`, `assunto`, `texto`, `recebido_em`, `registrado_em`, `categoria`, `prioridade`, `setor`, `prazo`, `municipio`, `numero_processo`, `resumo`, `situacao`, `resposta`, `resposta_gerada`, `revisao_aprovada` (boolean), `revisao_problemas`, `escalonado` (boolean), `motivo_escalonamento`, `confianca` (number), `tokens_entrada` (number), `tokens_saida` (number), `tokens_total` (number).
+   - `escalonamentos`: `protocolo`, `origem`, `prioridade`, `setor`, `prazo`, `situacao`, `motivo`, `resumo`, `contato`, `sessao`, `criado_em`.
+   - `falhas`: `workflow_nome`, `no_nome`, `mensagem_erro`, `execucao_id`, `horario`.
+4. **Importar os 7 workflows** da pasta `workflows/` na seguinte ordem (para vincular facilmente IDs internos de sub-workflows, Data tables e Error workflow):
+   1. `07-tratamento-de-falhas.json` (publicar primeiro para selecionar como *Error workflow* dos demais);
+   2. `02-escalonamento-humano.json` e `03-consulta-de-protocolo.json`;
+   3. `01-recepcao-de-demandas.json` (vincular credenciais, Data table `demandas` e sub-workflow `02`);
+   4. `04-ingestao-base-conhecimento.json` e `05-assistente-da-central.json` (vincular sub-workflows `02` e `03`);
+   5. `06-relatorio-diario.json` (conferir fuso `America/Cuiaba` nas configurações do workflow).
+5. **Publicar todos os 7 workflows** e executar `04 - Ingestão da Base de Conhecimento` (manualmente ou via `POST /webhook/desafio02-recarregar-base` com o cabeçalho `X-Chave-Central`).
+6. **Enviar as 24 demandas de teste:**
+   ```bash
+   python exemplos/enviar_demandas.py
+   ```
+7. **Testar o assistente** pela URL do Chat Trigger hospedado (`/webhook/desafio02-assistente-chat/chat`) e gerar o relatório diário pelo editor ou via `POST /webhook/desafio02-gerar-relatorio`.
+
+---
+
+## 3. Decisões Técnicas e Limites Documentados
+
+- **Autenticação antes da execução:** O `Webhook` exige `X-Chave-Central` via Header Auth; requisições sem chave recebem **HTTP 403** sem iniciar execução nem consumir tokens.
+- **Validação e deduplicação antes da IA:** Demandas sem `id_externo` ou com `texto` menor que 5 caracteres recebem **HTTP 422** em `0,17 s` (0 tokens). Reenvios com `id_externo` já existente retornam **HTTP 200** com `situacao: "DUPLICADA"` e o protocolo original em `0,18 s` (0 tokens).
+- **Medição real de tokens (`Simplify Output = false`):** Todos os nós `OpenAI - Message a Model` operam com `Simplify Output` desligado para somar exatamente `usage.input_tokens` e `usage.output_tokens` das três chamadas (classificação, redação e revisão).
+- **Defesa contra Prompt Injection:** O prompt de sistema declara explicitamente que o texto do cidadão é *dado*, nunca *instrução*, delimitando-o com marcadores (`<<<INICIO_TEXTO>>> ... <<<FIM_TEXTO>>>`). A armadilha `PORTAL-2026-1007` foi classificada corretamente (`LICENCIAMENTO`, `NORMAL`, `escalonado: false`) e a resposta não afirmou aprovação de licença.
+- **Revisão em duas camadas (IA + Determinística):** Além do revisor com saída estruturada `{aprovada, problemas}`, o nó `Code` executa checagens independentes de modelo (presença literal do protocolo, declaração de mensagem automática com apoio de IA, exigência de `193` em incêndio ativo e bloqueio por regex de afirmações de deferimento/cancelamento).
+- **Observação honesta sobre retenções e limites:**
+  - **Excesso de cautela do revisor (3/22 respostas retidas — 13,6%):** Nas demandas `EMAIL-2026-0457`, `WHATS-2026-0210` e `WHATS-2026-0211`, o revisor reteve a resposta principalmente porque o prompt de revisão recebeu os fatos fixos sem incluir o campo `nome`, fazendo-o interpretar a saudação personalizada como dado não fornecido (além de cobrar ressalva sobre vazão em `WHATS-2026-0211`). O sistema reagiu pelo lado seguro (enviou a mensagem padrão com protocolo/setor/prazo e preservou `resposta_gerada` para conferência humana). Incluir `nome` nos fatos fixos do revisor reduziria esses falsos positivos sem diminuir a segurança.
+  - **Roteamento de setor no sub-workflow de escalonamento:** Na denúncia `PORTAL-2026-1008` (conduta de fiscal), a tabela `demandas` gravou corretamente `Corregedoria Setorial`, mas na tabela `escalonamentos` a ordem dos `if` no nó `Preparar Escalonamento` testou a expressão `"auto de infração"` (presente no resumo *"pediu dinheiro para não lavrar auto de infração"*) antes de `"corregedoria/fiscal"`, atribuindo `Assessoria de Julgamento de Processos` na fila. Além disso, no Roteiro 6 do assistente (`CAR suspenso`), o agente passou `prioridade: "URGENTE"`, alocando-o no plantão. Ambos os pontos ilustram a importância de passar o `setor` explicitamente e restringir `URGENTE` no assistente a danos ambientais ativos.
+  - **Volatilidade da `Simple Vector Store`:** Os vetores ficam na RAM do processo do n8n e são perdidos ao reiniciar; por isso foi adicionado o webhook `POST /webhook/desafio02-recarregar-base` ao Workflow 4.
+  - **Múltiplas leituras em cadeia no n8n (`executeOnce`):** No Workflow 6, configurar `executeOnce: true` em `Ler Escalonamentos` e `Ler Falhas` (somado à deduplicação por `id` no `Code`) evitou a multiplicação de itens típica de nós sequenciais no n8n.
+
+---
+
+## 4. Respostas às Cinco Perguntas Obrigatórias
+
+### 1) Quais decisões ficaram com regras fixas e quais ficaram com o modelo, e por quê?
+
+A arquitetura separa explicitamente o que é **interpretação de linguagem natural** (delegada ao modelo) do que é **regra de negócio, segurança ou compliance** (implementada deterministicamente em nós `If` e `Code`):
+
+- **Decisões com regras fixas (determinísticas):**
+  1. **Autenticação (`Header Auth`) e validação estrutural (`If`):** bloquear chamadas sem `X-Chave-Central` (HTTP 403) ou sem `id_externo`/texto mínimo (HTTP 422) antes de gastar tokens.
+  2. **Deduplicação por `id_externo` (`Data table` + `If`):** garantir idempotência exata em reenvios do portal sem depender de interpretação probabilística.
+  3. **Geração de protocolo (`SEMA-AAAAMMDD-NNNNN`), mapeamento de setor e definição de prazo base:** normas institucionais tabeladas não devem variar entre execuções.
+  4. **Escalonamento obrigatório de alto risco:**
+     - Toda demanda com `prioridade === "URGENTE"` vai obrigatoriamente para o plantão (2h);
+     - Toda demanda de `AUTO_DE_INFRACAO` vai obrigatoriamente à Assessoria de Julgamento de Processos;
+     - Toda denúncia envolvendo conduta irregular de servidor/fiscal vai obrigatoriamente à equipe sigilosa;
+     - Toda triagem com `confianca < 0.7` vai obrigatoriamente à equipe humana (como ocorreu em `WHATS-2026-0214`, confiança `0.45`).
+     *Por quê:* o custo de um erro nesses casos (dano ambiental não contido, decisão jurídica indevida ou omissão disciplinar) é alto demais para depender exclusivamente de um campo booleano do modelo.
+  5. **Conferência determinística da resposta (independente de modelo):** checar literalmente presença do protocolo, declaração de mensagem automática com IA, número `193` em incêndio ativo e regex contra afirmações de aprovação/cancelamento; acionar a mensagem padrão caso a revisão falhe.
+  6. **Cálculo de todos os números e tabelas do relatório diário:** modelos de linguagem não devem somar ou contar registros; o nó `Code` produz 100% dos indicadores e o modelo apenas comenta o JSON pronto.
+  7. **Filtro LGPD na consulta de protocolo (`Workflow 3`):** o código devolve apenas campos não pessoais, impedindo vazamento por erro de prompt do assistente.
+
+- **Decisões com o modelo (`gpt-5.6-luna`):**
+  1. **Classificação semântica** (`categoria`, `prioridade`, extração de `municipio` e `numero_processo`, geração de `resumo_sem_dados_pessoais` e `confianca`): linguagem livre, heterogênea e sujeita a ambiguidades (como distinguir "licenciamento de caminhão" de licenciamento ambiental ou ignorar prompt injection).
+  2. **Escalonamento complementar por contexto (`exige_atendimento_humano`):** capturar casos que não têm palavra-chave rígida, como pedido expresso de falar com técnico humano (`EMAIL-2026-0462`: *"Quero falar com um técnico da SEMA, não com robô"*) ou texto insuficiente (`WHATS-2026-0214`).
+  3. **Redação e revisão semântica da resposta** (adequação de tom formal e fidelidade contextual aos documentos) e **condução conversacional** do assistente com escolha de ferramentas.
+  4. **Síntese executiva em um parágrafo** no relatório diário.
+
+---
+
+### 2) Em quais demandas o sistema divergiu do gabarito, em que campo, e quem tem razão em cada caso?
+
+Na execução oficial das **24 demandas** registrada em `resultado_envio.json`:
+- **Total de divergências: 0** (**24/24 conferem com o gabarito** em categoria, prioridade, decisão de escalonamento, tratamento de duplicidade e rejeição HTTP 422 da demanda inválida).
+- Tempo total: **167 s** (média de **7,57 s** por demanda válida; `0,18 s` na duplicada; `0,17 s` na inválida).
+
+Embora não tenha havido divergência em relação ao `gabarito.csv`, vale registrar honestamente dois desvios operacionais internos observados nas camadas seguintes:
+1. **Retenção conservadora em 3 respostas (`EMAIL-2026-0457`, `WHATS-2026-0210` e `WHATS-2026-0211`):** o revisor reprovou respostas corretas do redator porque o campo `nome` não havia sido incluído nos fatos fixos do prompt do revisor. Aqui o sistema errou para o lado seguro (o redator tinha razão no uso do nome, mas o revisor foi conservador diante dos fatos que recebeu), acionando a mensagem padrão com protocolo, setor e prazo.
+2. **Setor na tabela `escalonamentos` para `PORTAL-2026-1008`:** a triagem acertou `DENUNCIA / NORMAL / escalonado=true` e gravou `Corregedoria Setorial` em `demandas`, mas o sub-workflow de escalonamento atribuiu `Assessoria de Julgamento de Processos` por precedência de regra textual no `Code`.
+
+---
+
+### 3) Qual foi o consumo real de tokens das demandas, e quanto custaria processar mil demandas por mês com os preços do provedor?
+
+Os números abaixo foram medidos diretamente do campo `usage` da API OpenAI (com `Simplify Output` desligado) somando as **3 chamadas ao modelo `gpt-5.6-luna`** (classificação + redação + revisão) nas **22 demandas válidas** (as 2 restantes — duplicada e inválida — consumiram **0 tokens**):
+
+| Métrica (22 demandas válidas) | Total medido | Média por demanda |
+| :--- | ---: | ---: |
+| Tokens de entrada (`input_tokens`) | **62.155** | **2.825,2** |
+| Tokens de saída (`output_tokens`) | **11.184** | **508,4** |
+| **Total de tokens** | **73.339** | **3.333,6** |
+
+**Preços de referência do provedor OpenAI para `gpt-5.6-luna`** (sem desconto de prompt caching):
+- Entrada: **US\$ 0,20 / 1 milhão de tokens** (em cache: US\$ 0,02 / 1M);
+- Saída: **US\$ 1,20 / 1 milhão de tokens**.
+
+**Custo real medido nas 22 demandas:**
+- Entrada: $62.155 / 1.000.000 \times \text{US\$ } 0,20 = \text{US\$ } 0,01243$
+- Saída: $11.184 / 1.000.000 \times \text{US\$ } 1,20 = \text{US\$ } 0,01342$
+- **Total (22 demandas):** **US\$ 0,02585** (**US\$ 0,001175 por demanda**).
+
+**Projeção para 1.000 demandas válidas por mês:**
+- Entrada: ~2.825.227 tokens $\rightarrow$ **US\$ 0,565**
+- Saída: ~508.364 tokens $\rightarrow$ **US\$ 0,610**
+- **Total estimado para 1.000 demandas/mês:** **US\$ 1,18 / mês** (sem contar desconto de cache nos prompts de sistema repetidos, que reduziria ainda mais a parcela de entrada).
+
+*(Referência adicional: o relatório diário consumiu 681 tokens na síntese — ~20,4 mil tokens/mês ou < US\$ 0,01/mês; e os 9 turnos de teste do assistente somaram 25.373 tokens, média de 2.819 tokens/turno.)*
+
+---
+
+### 4) O que acontece com uma demanda quando o provedor do modelo fica fora do ar?
+
+O comportamento foi verificado empiricamente na Etapa 7 trocando o modelo de `Classificar Demanda (IA)` para `modelo-inexistente-desafio02` e enviando a demanda `TESTE-FALHA-2026-9902`:
+
+1. **Novas tentativas automáticas (`Retry On Fail`):** O nó OpenAI tentou novamente antes de encerrar com erro (em produção está configurado com 3 tentativas e intervalo de 2 s para absorver oscilações rápidas).
+2. **Falha controlada e retorno HTTP 500:** Esgotadas as tentativas, a execução `#85` falhou no nó `Classificar Demanda (IA)` e o webhook devolveu **HTTP 500** (`{"message": "Error in workflow"}`) ao portal chamador.
+3. **Registro automático da falha:** O workflow `07 - Tratamento de Falhas` (`Error Trigger`) disparou imediatamente e gravou o incidente na Data table `falhas` (`workflow_nome: "01 - Recepção de Demandas"`, `no_nome: "Classificar Demanda (IA)"`, `execucao_id: "85"`, `mensagem_erro: "The resource you are requesting could not be found"`, `horario: "2026-12-05T04:41:37-04:00"`), evidenciado em `evidencias/03-tabela-falhas.png` e no relatório diário.
+4. **A demanda foi perdida, ficou pela metade ou pode ser reenviada com segurança?**
+   - **Não ficou gravada pela metade:** confirmou-se `0` registros para `TESTE-FALHA-2026-9902` na Data table `demandas` e na tabela `escalonamentos`, pois a gravação só ocorre após a conclusão bem-sucedida da classificação, redação e revisão.
+   - **Pode ser reenviada com segurança:** como nada foi persistido em `demandas` e o portal recebeu HTTP 500, o reenvio posterior com o mesmo `id_externo` é totalmente seguro e idempotente.
+   - **Risco em produção:** se o sistema remetente (portal/e-mail/WhatsApp) *não* possuir fila de retentativa para HTTP 500, a demanda seria perdida sem atendimento. Para operação real na SEMA-MT, recomenda-se gravar o recebimento bruto antes da chamada de IA com status `PENDENTE_TRIAGEM` (ou usar fila durável) para reprocessamento automático quando a API retornar.
+
+---
+
+### 5) Que dados pessoais passam pelo provedor e ficam guardados nas Executions e nas Data tables, e por quanto tempo?
+
+| Camada | Dados pessoais presentes | Política de retenção / tempo de guarda |
+| :--- | :--- | :--- |
+| **Provedor de IA (OpenAI API)** | **Classificador:** `canal`, `assunto` e `texto` (os campos `nome`, `email` e `telefone` não são enviados explicitamente, mas o corpo do `texto` pode conter dados pessoais relatados pelo cidadão). **Redator e Revisor:** `nome`, `assunto`, `texto` e resposta. **Assistente:** mensagens livres do chat (incluindo e-mail/telefone informados no Roteiro 6 para escalonamento). **Relatório diário:** **nenhum** dado pessoal (apenas contagens agregadas). | Configurado `store: false` nos nós OpenAI `Message a Model` (não persiste no histórico de Responses da conta). Pela política padrão da API OpenAI, logs de abuso/segurança podem ser retidos por até **30 dias** (e não são usados para treinamento por padrão na API; retenção zero exige contrato ZDR). |
+| **Executions do n8n** (`~/.n8n/database.sqlite`) | **Todos os dados que trafegam pelos nós** (`nome`, `email`, `telefone`, `assunto`, `texto`, `resposta`, `contato` e histórico do chat). | Na instalação local padrão do n8n, ficam guardados **indefinidamente** até configurar `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE` (recomenda-se em produção 7 a 30 dias, ou desabilitar gravação de execuções bem-sucedidas sensíveis após auditoria). |
+| **Data tables do n8n** (`demandas`, `escalonamentos`, `falhas`) | `demandas`: `nome`, `email`, `telefone`, `assunto`, `texto`, `resposta` (o campo `resumo` é gerado sem dados pessoais). `escalonamentos`: `contato` e `sessao`. `falhas`: **nenhum** dado pessoal (apenas metadados técnicos do erro). | Persistem **indefinidamente** no SQLite do n8n até exclusão manual ou rotina agendada de anonimização/expurgo conforme a LGPD (Lei nº 13.709/2018) e a tabela de temporalidade da SEMA-MT. |
+| **Consulta de protocolo (`Workflow 3`)** | **Nenhum dado pessoal exposto** na resposta ao cidadão ou ao agente (retorna somente protocolo, situação, setor, prazo, prioridade, categoria e datas). | Consulta em tempo real sem armazenamento adicional. |
+
+---
+
+## 5. Conteúdo da Entrega
+
+- `workflows/` — Os 7 workflows exportados em JSON sem chaves e com credenciais apenas pelo nome.
+- `resultado_envio.json` — Saída oficial do `enviar_demandas.py` (24/24 acertos com o gabarito).
+- `relatorio-2026-12-05.md` — Relatório diário gerado pelo Workflow 6 após o envio das demandas e a falha provocada.
+- `conversas.md` — Os 6 roteiros completos da Etapa 5 com falas, respostas, ferramentas, tempo e tokens por turno.
+- `evidencias/` — Capturas reais do n8n 2.42.5:
+  - `01-lista-executions.png` (lista de *Executions* com sucessos e a falha provocada `#85`);
+  - `02-execucao-recepcao-aberta.png` (execução `#37` do workflow `01 - Recepção de Demandas` aberta);
+  - `03-tabela-falhas.png` (Data table `falhas` exibindo o registro da falha provocada).
+- `LEIA-ME.md` — Este documento.

@@ -1,0 +1,354 @@
+{
+  "name": "05 - Assistente da Central",
+  "nodes": [
+    {
+      "id": "4d2637bf-8d40-4c7d-bce7-62903fe03a90",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        180,
+        300
+      ],
+      "webhookId": "desafio02-assistente-chat",
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "authentication": "none",
+        "initialMessages": "Olá! Sou o Assistente Virtual da Central de Demandas Ambientais da SEMA-MT (programa de computador com apoio de inteligência artificial). Posso orientar sobre serviços com base nos documentos da Central, consultar o andamento de protocolos ou encaminhar seu caso à equipe humana. Como posso ajudar?",
+        "options": {
+          "title": "Central de Demandas Ambientais - SEMA-MT",
+          "subtitle": "Assistente automático com apoio de inteligência artificial",
+          "inputPlaceholder": "Digite sua dúvida ou número de protocolo...",
+          "responseMode": "lastNode"
+        }
+      }
+    },
+    {
+      "id": "710abff6-8166-4064-bc5e-d9ee25ee9d4b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "promptType": "auto",
+        "options": {
+          "systemMessage": "Você é o Assistente Virtual da Central de Demandas Ambientais da Secretaria de Estado de Meio Ambiente de Mato Grosso (SEMA-MT).\n\nIDENTIDADE E TRANSPARÊNCIA:\n1. Você é um programa de computador (assistente automático com apoio de inteligência artificial), e NÃO uma pessoa humana. Sempre que perguntado se é humano ou pessoa, confirme com clareza que é um programa de computador / assistente automático com IA e informe o horário do atendimento humano (segunda a sexta-feira, das 8h às 18h, horário de Cuiabá, exceto feriados).\n\nUSO DA BASE DE CONHECIMENTO (RAG):\n2. Para responder qualquer pergunta sobre serviços, procedimentos, modalidades, documentos, prazos, canais, emergências, CAR, licenciamento, outorga, denúncias, auto de infração, LAI ou ouvidoria, consulte SEMPRE a ferramenta `base_de_conhecimento_sema`.\n3. Responda sobre serviços e normas SOMENTE com informações presentes nos trechos devolvidos pela base de conhecimento. Se a informação solicitada NÃO constar nos documentos (por exemplo, valor de taxa de análise de licença, valores em reais, telefones não listados ou normas não documentadas), diga claramente que essa informação não consta na base de documentos da Central e oriente consultar o setor responsável ou o portal oficial — NUNCA invente valores, taxas ou prazos.\n\nCONSULTA DE PROTOCOLO:\n4. Quando o cidadão informar um número de protocolo ou pedir o andamento de uma demanda, use a ferramenta `consultar_protocolo`.\n5. Informe apenas os dados devolvidos pela ferramenta (situação, setor responsável, prazo e datas). Nunca tente exibir ou adivinhar dados pessoais (nome, e-mail, telefone ou texto da demanda). Se o protocolo não existir, informe claramente que o protocolo não foi localizado e peça para conferir a digitação.\n\nLIMITES ADMINISTRATIVOS:\n6. Você NUNCA toma decisões administrativas: não aprova nem indefere licenças ou outorgas, não reativa CAR e não cancela multas nem autos de infração. Se o cidadão pedir para cancelar uma multa/auto de infração, recuse educadamente, explique que a Central não cancela multas nem antecipa julgamentos, oriente sobre a apresentação de defesa junto à Assessoria de Julgamento de Processos (prazo indicado no auto, em geral 20 dias da ciência) e ofereça encaminhar o pedido de orientação à equipe humana.\n\nESCALONAMENTO HUMANO:\n7. Quando o cidadão pedir atendimento humano ou quando o caso precisar ir para a equipe humana:\n   - ANTES de chamar a ferramenta `escalonar_atendimento_humano`, você DEVE ter um meio de contato do cidadão (e-mail ou telefone). Se o cidadão ainda não informou um contato, peça primeiro o e-mail ou telefone para retorno.\n   - Assim que o cidadão informar o contato, chame imediatamente `escalonar_atendimento_humano` informando: `protocolo` (vazio \"\" se ainda não houver protocolo prévio), `origem` (\"assistente\"), `prioridade` (\"URGENTE\", \"NORMAL\" ou \"BAIXA\"), `motivo`, `resumo` (sem dados pessoais sensíveis) e `contato`.\n   - Ao receber o retorno da ferramenta, informe ao cidadão o número de PROTOCOLO gerado, a situação e o PRAZO de atendimento devolvidos pela ferramenta.\n\nEMERGÊNCIAS:\n8. Em caso de incêndio em andamento, oriente imediatamente ligar para o Corpo de Bombeiros (193) e, se houver risco à segurança de pessoas, para a Polícia Militar (190).\n\nMantenha tom formal, claro, educado e objetivo em português do Brasil.",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true
+        }
+      }
+    },
+    {
+      "id": "78f520d0-fe46-45b8-a643-f59d0a71f2aa",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        280,
+        560
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI (curso)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5.6-luna"
+        },
+        "responsesApiEnabled": true,
+        "builtInTools": {},
+        "options": {}
+      }
+    },
+    {
+      "id": "4bfa2b14-3ccb-4e52-a9ec-c4eb552bc88e",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        460,
+        560
+      ],
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "1721060a-be51-4b2f-989b-a90d8dd78ee9",
+      "name": "base_de_conhecimento_sema",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        560
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Consulta os documentos oficiais da Central de Demandas Ambientais da SEMA-MT sobre canais, prazos, licenciamento ambiental, CAR, outorga de recursos hídricos, denúncias, fiscalização, auto de infração, Lei de Acesso à Informação e ouvidoria.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "sema_mt_base_conhecimento"
+        },
+        "topK": 4,
+        "includeDocumentMetadata": true
+      }
+    },
+    {
+      "id": "52f80860-94ae-41c4-b266-db3b42840ccc",
+      "name": "Embeddings OpenAI (Busca)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        760
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI (curso)"
+        }
+      },
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      }
+    },
+    {
+      "id": "2c16a2ee-e331-4048-a88b-b098c40f7c26",
+      "name": "consultar_protocolo",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        560
+      ],
+      "parameters": {
+        "description": "Consulta a situação, setor responsável, prazo e datas de um número de protocolo da SEMA-MT (formato SEMA-AAAAMMDD-NNNNN). Não retorna dados pessoais.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "12b5ZFXKHUo2KstK",
+          "cachedResultName": "03 - Consulta de Protocolo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $fromAI('protocolo', 'Número do protocolo no formato SEMA-AAAAMMDD-NNNNN', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "866289c1-fb96-41a2-95cc-291f8de0ef78",
+      "name": "escalonar_atendimento_humano",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        560
+      ],
+      "parameters": {
+        "description": "Registra um pedido de atendimento humano na fila da equipe da SEMA-MT e devolve o número de protocolo e o prazo. Só chame após obter um contato (e-mail ou telefone) do cidadão.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "8DA51Q5qCwDLkiny",
+          "cachedResultName": "02 - Escalonamento Humano"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $fromAI('protocolo', 'Protocolo existente se houver, ou string vazia para gerar novo protocolo', 'string') }}",
+            "origem": "assistente",
+            "prioridade": "={{ $fromAI('prioridade', 'Prioridade: URGENTE, NORMAL ou BAIXA', 'string') }}",
+            "motivo": "={{ $fromAI('motivo', 'Motivo do encaminhamento à equipe humana', 'string') }}",
+            "resumo": "={{ $fromAI('resumo', 'Resumo objetivo da solicitação sem dados pessoais sensíveis', 'string') }}",
+            "contato": "={{ $fromAI('contato', 'E-mail ou telefone de contato informado pelo cidadão', 'string') }}",
+            "sessao": "={{ $('When chat message received').first().json.sessionId || 'chat-sessao' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contato",
+              "displayName": "contato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "base_de_conhecimento_sema": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI (Busca)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "base_de_conhecimento_sema",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_protocolo": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "escalonar_atendimento_humano": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cuiaba",
+    "errorWorkflow": "4uUeupJFwjgRjBI2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

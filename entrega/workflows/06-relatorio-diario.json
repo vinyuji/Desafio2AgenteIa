@@ -1,0 +1,356 @@
+{
+  "name": "06 - Relatório Diário",
+  "nodes": [
+    {
+      "id": "9be4d74b-d926-4f39-91bf-1e184a91b59a",
+      "name": "Agendamento Diário 18h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        160
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a4685ca0-87e1-49ab-a859-2d9a9205157b",
+      "name": "Execução Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        320
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4abc0f98-a9b6-4465-bfef-0da24d0fcd1e",
+      "name": "Webhook Gerar Relatório",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        160,
+        480
+      ],
+      "webhookId": "desafio02-gerar-relatorio-webhook-id",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Header Auth Central"
+        }
+      },
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "desafio02-gerar-relatorio",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "8cca9e09-4744-427e-b48e-0f064676f4ee",
+      "name": "Ler Demandas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        420,
+        320
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tSoZVUmlC2Se5dGg",
+          "cachedResultName": "demandas"
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "cbd6da2a-3eb6-408a-8ef8-fe1b4a254ae2",
+      "name": "Ler Escalonamentos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        320
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VNriaJeAuG0Ty7xn",
+          "cachedResultName": "escalonamentos"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "eb56dcc0-3977-4c98-807d-bf85cb2383f9",
+      "name": "Ler Falhas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        320
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "jtwuKpsQchqK5aQD",
+          "cachedResultName": "falhas"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "a96f6c84-3b7a-45d0-b5dd-addace453745",
+      "name": "Calcular Indicadores 24h",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const agoraMs = Date.now();\nconst limite24hMs = agoraMs - (24 * 60 * 60 * 1000);\nconst agoraCuiaba = new Date(agoraMs).toLocaleString('sv-SE', { timeZone: 'America/Cuiaba' });\nconst dataRef = agoraCuiaba.slice(0, 10);\n\nfunction em24h(row, campos) {\n  for (const c of campos) {\n    if (row[c]) {\n      const t = Date.parse(row[c]);\n      if (!Number.isNaN(t)) return t >= limite24hMs;\n    }\n  }\n  return true;\n}\n\nfunction dedupById(arr) {\n  const seen = new Set();\n  return arr.filter(r => {\n    const k = r.id !== undefined ? String(r.id) : JSON.stringify(r);\n    if (seen.has(k)) return false;\n    seen.add(k);\n    return true;\n  });\n}\nconst demandasRaw = dedupById($('Ler Demandas').all().map(i => i.json).filter(r => r && r.protocolo));\nconst escalonamentosRaw = dedupById($('Ler Escalonamentos').all().map(i => i.json).filter(r => r && r.protocolo));\nconst falhasRaw = dedupById($('Ler Falhas').all().map(i => i.json).filter(r => r && (r.workflow_nome || r.mensagem_erro)));\n\nconst demandas = demandasRaw.filter(r => em24h(r, ['createdAt', 'registrado_em']));\nconst escalonamentos = escalonamentosRaw.filter(r => em24h(r, ['createdAt', 'criado_em']));\nconst falhas = falhasRaw.filter(r => em24h(r, ['createdAt', 'horario']));\n\nfunction contarPor(lista, campo) {\n  const mapa = {};\n  for (const item of lista) {\n    const k = item[campo] || 'NAO_INFORMADO';\n    mapa[k] = (mapa[k] || 0) + 1;\n  }\n  return mapa;\n}\n\nconst porCategoria = contarPor(demandas, 'categoria');\nconst porPrioridade = contarPor(demandas, 'prioridade');\nconst porSituacao = contarPor(demandas, 'situacao');\n\nconst retidas = demandas.filter(d => d.revisao_aprovada === false);\n\nlet tokensEntrada = 0;\nlet tokensSaida = 0;\nlet tokensTotal = 0;\nfor (const d of demandas) {\n  tokensEntrada += Number(d.tokens_entrada || 0);\n  tokensSaida += Number(d.tokens_saida || 0);\n  tokensTotal += Number(d.tokens_total || 0);\n}\nconst mediaTokens = demandas.length > 0 ? Math.round(tokensTotal / demandas.length) : 0;\n\nfunction tabelaContagem(mapa, tituloCol) {\n  const entries = Object.entries(mapa).sort((a, b) => b[1] - a[1]);\n  if (entries.length === 0) return `| ${tituloCol} | Quantidade |\\n| --- | ---: |\\n| (nenhum registro) | 0 |`;\n  const linhas = entries.map(([k, v]) => `| ${k} | ${v} |`).join('\\n');\n  return `| ${tituloCol} | Quantidade |\\n| --- | ---: |\\n${linhas}`;\n}\n\nconst tabelaEscalonados = escalonamentos.length > 0\n  ? '| Protocolo | Origem | Prioridade | Setor | Situação | Motivo |\\n| --- | --- | --- | --- | --- | --- |\\n' +\n    escalonamentos.map(e => `| ${e.protocolo} | ${e.origem} | ${e.prioridade} | ${e.setor} | ${e.situacao} | ${(e.motivo || '').replace(/\\|/g, '/')} |`).join('\\n')\n  : 'Nenhum caso encaminhado à equipe humana nas últimas 24 horas.';\n\nconst tabelaRetidas = retidas.length > 0\n  ? '| Protocolo | Categoria | Prioridade | Problemas apontados na revisão |\\n| --- | --- | --- | --- |\\n' +\n    retidas.map(r => `| ${r.protocolo} | ${r.categoria} | ${r.prioridade} | ${(r.revisao_problemas || 'Retida pelo revisor').replace(/\\|/g, '/')} |`).join('\\n')\n  : 'Nenhuma resposta retida para revisão humana nas últimas 24 horas.';\n\nconst tabelaFalhas = falhas.length > 0\n  ? '| Horário (Cuiabá) | Workflow | Nó | Execução | Mensagem |\\n| --- | --- | --- | --- | --- |\\n' +\n    falhas.map(f => `| ${f.horario || f.createdAt || '-'} | ${f.workflow_nome} | ${f.no_nome} | ${f.execucao_id} | ${(f.mensagem_erro || '').replace(/\\|/g, '/').slice(0, 140)} |`).join('\\n')\n  : 'Nenhuma falha registrada nas últimas 24 horas.';\n\nconst indicadoresResumo = {\n  data_referencia: dataRef,\n  gerado_em_cuiaba: agoraCuiaba + '-04:00',\n  total_demandas: demandas.length,\n  por_categoria: porCategoria,\n  por_prioridade: porPrioridade,\n  por_situacao: porSituacao,\n  total_escalonamentos: escalonamentos.length,\n  total_retidas: retidas.length,\n  total_falhas: falhas.length,\n  tokens_entrada: tokensEntrada,\n  tokens_saida: tokensSaida,\n  tokens_total: tokensTotal,\n  media_tokens_por_demanda: mediaTokens,\n};\n\nreturn [{\n  json: {\n    nome_arquivo: `relatorio-${dataRef}.md`,\n    indicadores: indicadoresResumo,\n    indicadores_json: JSON.stringify(indicadoresResumo, null, 2),\n    md_categoria: tabelaContagem(porCategoria, 'Categoria'),\n    md_prioridade: tabelaContagem(porPrioridade, 'Prioridade'),\n    md_situacao: tabelaContagem(porSituacao, 'Situação'),\n    md_escalonados: tabelaEscalonados,\n    md_retidas: tabelaRetidas,\n    md_falhas: tabelaFalhas,\n  }\n}];"
+      }
+    },
+    {
+      "id": "a9749c23-e45c-4920-ace6-cffa107ff0a0",
+      "name": "Redigir Síntese Executiva (IA)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI (curso)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "resource": "text",
+        "operation": "response",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5.6-luna"
+        },
+        "responses": {
+          "values": [
+            {
+              "type": "text",
+              "role": "system",
+              "content": "Você é o analista da Central de Demandas Ambientais da SEMA-MT. Redija EXATAMENTE UM PARÁGRAFO objetivo, em português formal, sintetizando os indicadores fornecidos. Use SOMENTE os números informados no JSON, sem inventar, recalcular ou alterar nenhum valor."
+            },
+            {
+              "type": "text",
+              "role": "user",
+              "content": "=Redija um único parágrafo de síntese executiva comentando os indicadores do dia abaixo:\n\n{{ $json.indicadores_json }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "store": false
+        }
+      }
+    },
+    {
+      "id": "7666cff7-9647-4b94-8201-cf1172ebc559",
+      "name": "Montar Markdown do Relatório",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        320
+      ],
+      "parameters": {
+        "jsCode": "const ind = $('Calcular Indicadores 24h').first().json;\nconst raw = $input.first().json || {};\n\nlet sintese = '';\nif (Array.isArray(raw.output)) {\n  for (const b of raw.output) {\n    if (Array.isArray(b.content)) {\n      for (const c of b.content) {\n        if (c.text) sintese += c.text;\n      }\n    }\n  }\n} else if (typeof raw.output_text === 'string') {\n  sintese = raw.output_text;\n}\nsintese = sintese.trim();\n\nconst u = raw.usage || {};\nconst tokensRelatorio = Number(u.total_tokens ?? ((u.input_tokens || 0) + (u.output_tokens || 0)));\nconst m = ind.indicadores;\n\nconst conteudo = `# Relatório Diário — Central de Demandas Ambientais (SEMA-MT)\n\n- **Data de referência:** ${m.data_referencia}\n- **Gerado em (America/Cuiaba):** ${m.gerado_em_cuiaba}\n- **Janela analisada:** últimas 24 horas\n\n> Todos os números e tabelas deste relatório foram calculados deterministicamente pelo nó Code a partir das Data tables do n8n. Apenas a síntese executiva abaixo foi redigida com apoio de IA a partir desses indicadores.\n\n## Síntese Executiva\n\n${sintese}\n\n## Resumo Geral\n\n| Indicador | Valor |\n| --- | ---: |\n| Total de demandas registradas | ${m.total_demandas} |\n| Casos encaminhados à equipe humana (escalonamentos) | ${m.total_escalonamentos} |\n| Respostas retidas para revisão humana | ${m.total_retidas} |\n| Falhas registradas no período | ${m.total_falhas} |\n| Tokens de entrada (demandas) | ${m.tokens_entrada} |\n| Tokens de saída (demandas) | ${m.tokens_saida} |\n| **Total de tokens (demandas)** | **${m.tokens_total}** |\n| **Média de tokens por demanda** | **${m.media_tokens_por_demanda}** |\n| Tokens gastos na síntese deste relatório | ${tokensRelatorio} |\n\n## Demandas por Categoria\n\n${ind.md_categoria}\n\n## Demandas por Prioridade\n\n${ind.md_prioridade}\n\n## Demandas por Situação\n\n${ind.md_situacao}\n\n## Casos Encaminhados à Equipe Humana\n\n${ind.md_escalonados}\n\n## Respostas Retidas para Revisão Humana\n\n${ind.md_retidas}\n\n## Falhas Registradas no Período\n\n${ind.md_falhas}\n`;\n\nreturn [{\n  json: {\n    nome_arquivo: ind.nome_arquivo,\n    conteudo_markdown: conteudo,\n    total_demandas: m.total_demandas,\n    total_escalonamentos: m.total_escalonamentos,\n    total_retidas: m.total_retidas,\n    total_falhas: m.total_falhas,\n    tokens_demandas: m.tokens_total,\n    media_tokens_por_demanda: m.media_tokens_por_demanda,\n    tokens_relatorio: tokensRelatorio,\n  }\n}];"
+      }
+    },
+    {
+      "id": "a091a16c-99d4-442c-841f-ef06f4c05cc8",
+      "name": "Converter para Arquivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1800,
+        320
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "conteudo_markdown",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ $json.nome_arquivo }}"
+        }
+      }
+    },
+    {
+      "id": "f8eef9d7-b197-40e5-8cbc-72f2073e95c0",
+      "name": "Gravar Relatório em Disco",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        320
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/yuji/.n8n-files/desafio02/relatorios/{{ $('Montar Markdown do Relatório').first().json.nome_arquivo }}",
+        "dataPropertyName": "data",
+        "options": {}
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Agendamento Diário 18h": {
+      "main": [
+        [
+          {
+            "node": "Ler Demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execução Manual": {
+      "main": [
+        [
+          {
+            "node": "Ler Demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Gerar Relatório": {
+      "main": [
+        [
+          {
+            "node": "Ler Demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Demandas": {
+      "main": [
+        [
+          {
+            "node": "Ler Escalonamentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Escalonamentos": {
+      "main": [
+        [
+          {
+            "node": "Ler Falhas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Falhas": {
+      "main": [
+        [
+          {
+            "node": "Calcular Indicadores 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular Indicadores 24h": {
+      "main": [
+        [
+          {
+            "node": "Redigir Síntese Executiva (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redigir Síntese Executiva (IA)": {
+      "main": [
+        [
+          {
+            "node": "Montar Markdown do Relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Markdown do Relatório": {
+      "main": [
+        [
+          {
+            "node": "Converter para Arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter para Arquivo": {
+      "main": [
+        [
+          {
+            "node": "Gravar Relatório em Disco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Cuiaba",
+    "errorWorkflow": "4uUeupJFwjgRjBI2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
